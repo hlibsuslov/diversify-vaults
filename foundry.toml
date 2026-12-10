@@ -1,0 +1,25 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+# shanghai: deployable on Ethereum, BSC, Sepolia and BSC testnet alike (no transient storage / MCOPY needed).
+evm_version = "shanghai"
+optimizer = true
+optimizer_runs = 200
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+gas_reports = ["AccrueVault", "AccrueVaultFactory"]
+# Fork tests read FORK_BSC_RPC / FORK_ETH_RPC (and optionally FORK_*_BLOCK) from the environment and skip when unset.
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 128
+depth = 40
+fail_on_revert = false
