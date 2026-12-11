@@ -1,11 +1,21 @@
-# diversify vault contracts
+# diversify-vaults
 
-Non-custodial vaults for the hosted diversify service ([docs/NON_CUSTODIAL.md](../docs/NON_CUSTODIAL.md)). Each user gets
-their own vault per EVM chain, owned by their wallet. The service holds only an **operator** key, and everything that key
-can do is limited by an on-chain policy that only the owner can change.
+Non-custodial vault contracts for [diversify](https://github.com/hlibsuslov/diversify): a factory and per-user vaults
+whose on-chain policy limits what the hosted service can do with your funds.
 
-**Status: unaudited. Local anvil and testnets only.** Nothing here is deployed anywhere. No mainnet deployment without an
-external audit and the owner's explicit decision (see "Before mainnet" in the spec).
+> [!CAUTION]
+> **Unaudited. Local anvil and testnets only. Not deployed on any mainnet. Do not deploy with real funds without an
+> external audit.**
+
+## What this is
+
+diversify is a self-hosted DCA engine: in its own mode it holds hot-wallet keys on your server. A hosted service cannot
+work that way, because users must never hand over keys. In the hosted non-custodial mode ([docs/NON_CUSTODIAL.md](docs/NON_CUSTODIAL.md))
+each user gets their own vault per EVM chain, owned by their wallet. The service holds only an **operator** key, and
+everything that key can do is limited by an on-chain policy that only the owner can change.
+
+This repository holds those contracts, their tests and the ABI artifacts the diversify app uses to talk to them. It was
+split out of the diversify repository (see [History](#history)); nothing in the app's self-hosted mode depends on it.
 
 ## Contracts
 
@@ -16,7 +26,7 @@ external audit and the owner's explicit decision (see "Before mainnet" in the sp
 | `src/libraries/TickMath.sol` | `getSqrtPriceAtTick`, ported from Uniswap v4-core (MIT, Solidity 0.8). Source and commit are in the file header. |
 | `src/interfaces/IDex.sol` | The few DEX calls the vault makes. |
 | `script/Deploy.s.sol` | Factory deployment. Refuses every chain except anvil (31337), Sepolia (11155111) and BSC testnet (97). |
-| `script/export-abi.mjs` | Writes `apps/server/src/chains/evm/vault-abi.ts` from `forge build` output. |
+| `script/export-abi.mjs` | Writes the ABI artifacts in `abi/` from `forge build` output (see [ABI artifacts](#abi-artifacts)). |
 
 ## Roles and threat model
 
@@ -68,7 +78,7 @@ Open risks, stated plainly:
 - Rebasing and ERC-777 style tokens are not supported. Fee-on-transfer inputs are accounted at the nominal amount.
 - Contracts are immutable. A new version is a new factory; users migrate by withdrawing.
 
-## How the TWAP guard works
+### How the TWAP guard works
 
 For each hop `(a, fee, b)` of the packed V3 path: `pool = factory.getPool(a, b, fee)` (the factory the router reports, read once
 in `setRouter`), which must be an owner-allowlisted pool (`allowedPool`); then the mean tick over `twapWindow` from `pool.observe([window, 0])` (rounded towards negative infinity), price at that
@@ -80,9 +90,10 @@ The engine can ask the vault what it will accept before sending a transaction:
 `minOut = max(quoterOut * (1 - engineSlippage), minOutFloor)`. If that exceeds what the pool will pay, the market is off the TWAP:
 skip the trade.
 
-## Router kinds
+### Router kinds
 
-`RouterKind` selects the `exactInput` struct shape. The router addresses in `apps/server/src/chains/evm/dexes.ts` are:
+`RouterKind` selects the `exactInput` struct shape. The router addresses in diversify's
+[`apps/server/src/chains/evm/dexes.ts`](https://github.com/hlibsuslov/diversify/blob/main/apps/server/src/chains/evm/dexes.ts) are:
 
 | Router | Kind | Note |
 |---|---|---|
@@ -93,21 +104,19 @@ skip the trade.
 
 ## Build and test
 
-Foundry 1.x, Solidity 0.8.28 (shanghai), OpenZeppelin Contracts v5.7.0 and forge-std vendored in `lib/` (no submodules).
+Foundry 1.x (CI uses v1.10.1), Solidity 0.8.28 (shanghai). Dependencies are git submodules pinned to release tags:
+OpenZeppelin Contracts v5.7.0 and forge-std v1.17.0 (`foundry.lock` records the tags).
 
 ```bash
-export PATH="$HOME/.foundry/bin:$PATH"     # Windows Git Bash
-cd contracts
+git clone --recursive https://github.com/hlibsuslov/diversify-vaults.git
+cd diversify-vaults
 forge build
-forge test                                  # unit, fuzz, invariant; fork tests skip without RPC env
+forge test --no-match-path 'test/*.fork.t.sol'   # unit, fuzz, invariant
 forge test --gas-report
-
-# Fork tests (live pools). Any archive-less public endpoint works at the latest block:
-FORK_BSC_RPC=https://bsc-rpc.publicnode.com \
-FORK_ETH_RPC=https://ethereum-rpc.publicnode.com \
-forge test --match-path test/DiversifyVault.fork.t.sol -vv
-# optional: FORK_BSC_BLOCK / FORK_ETH_BLOCK (needs an archive endpoint)
+forge fmt --check
 ```
+
+In an existing clone without the submodules: `git submodule update --init --recursive`.
 
 | Suite | What it covers |
 |---|---|
@@ -115,37 +124,14 @@ forge test --match-path test/DiversifyVault.fork.t.sol -vv
 | `test/DiversifyVaultFactory.t.sol` | Predicted address equals deployed address (fuzzed), owner-only creation, deposits before deployment survive, clone bytecode, locked implementation. |
 | `test/DiversifyVault.invariant.t.sol` | Random sequences of operator calls, owner-only call attempts, pauses, price moves and time: no policy violation, no token reaches a non-allowlisted address, value only leaves through TWAP-guarded swaps, policy digest unchanged, daily caps hold, no standing approvals. One handler route crosses a real but unlisted pool of an allowed pair and must never succeed. |
 | `test/TickMath.t.sol` | Reference values computed with 120-digit decimals, bounds, monotonicity. |
-| `test/DiversifyVault.fork.t.sol` | Real swaps on BSC (Pancake V3 SwapRouter and SmartRouter, USDT to CAKE, and USDT to WBNB to CAKE) and Ethereum (Uniswap V3 SwapRouter02, USDC to WETH) with `minOut` from the on-chain quoter. Sandwichable `minOut` values and a too-loose `minOut` under tight slippage revert with the guard error; a real liquid pool of the same pair at another fee tier reverts `PoolNotAllowed` until the owner approves it. TWAP expectation agrees with the quoter within 2%; TickMath agrees with live `slot0`. |
+| `test/DiversifyVault.fork.t.sol` | Real swaps on live pools, see [Fork tests](#fork-tests). |
 | `test/Deploy.t.sol` | The deploy script refuses mainnets. |
 
-## Deploy (testnets and local anvil only)
-
-```bash
-anvil
-forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --private-key <anvil dev key>
-
-# testnet: use a keystore account, never a key on the command line
-forge script script/Deploy.s.sol --rpc-url $SEPOLIA_RPC --broadcast --account <keystore name>
-```
-
-Then, from the owner's wallet: `factory.create(owner, salt, params)`. The deposit address is `factory.predict(owner, salt)`.
-
-## ABI for the server
-
-```bash
-forge build && node script/export-abi.mjs
-```
-
-Writes `apps/server/src/chains/evm/vault-abi.ts` (`diversifyVaultAbi`, `diversifyVaultFactoryAbi` as `as const` arrays, plus
-`VAULT_ROUTER_KIND`). Do not edit it by hand. `InitParams` ends with `pools` (the allowed V3 pool addresses).
-
-## Gas
-
-Measured with `forge test --gas-report` and the fork tests (fork numbers include the real router and pools):
+Gas, measured with `forge test --gas-report` and the fork tests (fork numbers include the real router and pools):
 
 | Operation | Gas |
 |---|---|
-| `DiversifyVault` implementation runtime size | 20,051 bytes (limit 24,576) |
+| `DiversifyVault` implementation size (`forge build --sizes`) | runtime 19,676 bytes (limit 24,576), initcode 20,051 bytes |
 | Deploy factory (also deploys the implementation) | 4.89M |
 | `factory.create` with 7 token policies, 3 routers, 1 destination, 5 pools | about 741k (clone plus `initialize`) |
 | `swapV3`, BSC, Pancake `SwapRouter`, 1 hop USDT to CAKE | about 330-345k first swap, about 270-310k with warm slots (varies with pool state) |
@@ -157,8 +143,74 @@ Measured with `forge test --gas-report` and the fork tests (fork numbers include
 Most of the overhead is the `observe` call per hop, the exact allowance set and reset, the output balance check, the pool
 allowlist read and the cap bookkeeping.
 
-## Vendored sources
+## Fork tests
 
-OpenZeppelin Contracts v5.7.0 (`lib/openzeppelin-contracts/contracts` only, MIT), forge-std (`lib/forge-std/src` only),
-Uniswap v4-core `TickMath.getSqrtPriceAtTick` at commit `bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6` (MIT). The price-at-tick
-quote is the same arithmetic as Uniswap's `OracleLibrary.getQuoteAtTick` (written here with a 512-bit `mulDiv`, not copied).
+`test/DiversifyVault.fork.t.sol` runs real swaps on BSC (Pancake V3 SwapRouter and SmartRouter, USDT to CAKE, and USDT to
+WBNB to CAKE) and Ethereum (Uniswap V3 SwapRouter02, USDC to WETH) with `minOut` from the on-chain quoter. Sandwichable
+`minOut` values and a too-loose `minOut` under tight slippage revert with the guard error; a real liquid pool of the same
+pair at another fee tier reverts `PoolNotAllowed` until the owner approves it. TWAP expectation agrees with the quoter within
+2%; TickMath agrees with live `slot0`.
+
+The tests read the RPC endpoints from the environment and skip without them. Any archive-less public endpoint works at the
+latest block:
+
+```bash
+FORK_BSC_RPC=https://bsc-rpc.publicnode.com \
+FORK_ETH_RPC=https://ethereum-rpc.publicnode.com \
+forge test --match-path test/DiversifyVault.fork.t.sol -vv
+# optional: FORK_BSC_BLOCK / FORK_ETH_BLOCK pin a block (needs an archive endpoint)
+```
+
+In CI the `fork` job runs only when the repository has the `FORK_ETH_RPC` or `FORK_BSC_RPC` secret; otherwise it is skipped.
+
+## ABI artifacts
+
+`abi/` is committed and checked in CI: after `forge build`, `node script/export-abi.mjs` must reproduce it byte for byte.
+
+| File | Content |
+|---|---|
+| `abi/DiversifyVault.json`, `abi/DiversifyVaultFactory.json` | Functions, events, errors and `receive`, without constructors and `internalType`, sorted by kind and name. |
+| `abi/vault-abi.ts` | The same ABIs as TypeScript (`diversifyVaultAbi`, `diversifyVaultFactoryAbi` as `as const` arrays, plus `VAULT_ROUTER_KIND`). `InitParams` ends with `pools` (the allowed V3 pool addresses). |
+| `abi/manifest.json` | `name`, `version` (from `VERSION`), `commit`, `solc`, `evmVersion`, `optimizerRuns` (as recorded by the compiler) and the sha256 of every file above. |
+
+A committed file cannot name the commit it belongs to, so `commit` is `null` in `abi/`. Each release attaches the same files
+regenerated on the tagged commit with `--release`, which stamps the commit into the manifest and the `vault-abi.ts` header.
+
+The diversify app pins `vault-abi.ts` from a release and checks it against the manifest:
+
+```bash
+# in the diversify repository
+pnpm sync:vault-abi v0.1.0
+```
+
+## Deploying
+
+Testnets and local anvil only; `script/Deploy.s.sol` refuses every other chain.
+
+```bash
+anvil
+forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --private-key <anvil dev key>
+
+# Sepolia or BSC testnet: use a keystore account, never a key on the command line
+forge script script/Deploy.s.sol --rpc-url $SEPOLIA_RPC --broadcast --account <keystore name>
+```
+
+Then, from the owner's wallet: `factory.create(owner, salt, params)`. The deposit address is `factory.predict(owner, salt)`.
+
+## History
+
+The contracts were developed in `contracts/` of [hlibsuslov/diversify](https://github.com/hlibsuslov/diversify) and moved here
+with their history (`git filter-repo --subdirectory-filter contracts`). The libraries were vendored as files there; they were
+cut out of the imported history and are submodules from "Use OpenZeppelin and forge-std as pinned submodules" on. Commits
+before that one do not build as they are: to build one, copy `contracts/lib` from the diversify commit of the same date.
+The contracts were renamed from `AccrueVault` and `AccrueVaultFactory` (the project's former name) with identical bytecode.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Report vulnerabilities privately, never in a public issue.
+
+## License
+
+[MIT](LICENSE). OpenZeppelin Contracts and forge-std are MIT (dual MIT/Apache-2.0 for forge-std); the TickMath port keeps
+Uniswap v4-core's MIT header. The price-at-tick quote is the same arithmetic as Uniswap's `OracleLibrary.getQuoteAtTick`
+(written here with a 512-bit `mulDiv`, not copied).
