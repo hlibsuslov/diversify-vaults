@@ -5,6 +5,16 @@ and the project uses [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+
+- README pictures drawn by `scripts/diagrams.py` (light and dark): how the vault works, roles, one deposit with the fee
+  and the caps, the six checks of every swap, and the vault's states. CI checks that `docs/media/` matches the script.
+
+### Changed
+
+- The README explains the vault from the contract code: roles with function names, the swap checks in code order with
+  their errors, states, price protection, known limits, how diversify uses the vault, events, errors and coverage.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
