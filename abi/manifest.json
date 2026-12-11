@@ -1,0 +1,13 @@
+{
+  "name": "diversify-vaults",
+  "version": "0.1.0",
+  "commit": null,
+  "solc": "0.8.28+commit.7893614a",
+  "evmVersion": "shanghai",
+  "optimizerRuns": 200,
+  "files": {
+    "DiversifyVault.json": "539e4f015919cac8ed7a9e6b5b8f29f286af9dfc546d8067e43451253cc8a0ef",
+    "DiversifyVaultFactory.json": "e3dc35866b1b1f9caaea6cf49ab2296e90d0bec24fceac0c8d357c9b418cc631",
+    "vault-abi.ts": "2d7300f408a5c6ef6e70d615882d0d124ded19b383b6b2ffb123c0f779fedb82"
+  }
+}
