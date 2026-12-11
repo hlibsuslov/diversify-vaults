@@ -13,7 +13,7 @@ remappings = [
   "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
   "forge-std/=lib/forge-std/src/",
 ]
-gas_reports = ["AccrueVault", "AccrueVaultFactory"]
+gas_reports = ["DiversifyVault", "DiversifyVaultFactory"]
 # Fork tests read FORK_BSC_RPC / FORK_ETH_RPC (and optionally FORK_*_BLOCK) from the environment and skip when unset.
 
 [fuzz]

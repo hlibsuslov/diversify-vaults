@@ -3,7 +3,7 @@ pragma solidity ^0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 
-import {AccrueVault} from "../src/AccrueVault.sol";
+import {DiversifyVault} from "../src/DiversifyVault.sol";
 import {VaultTestBase} from "./VaultTestBase.sol";
 import {MockERC20, MockUSDT, MockV3Pool, MockV3Router, MockV2Router} from "./mocks/Mocks.sol";
 
@@ -11,7 +11,7 @@ import {MockERC20, MockUSDT, MockV3Pool, MockV3Router, MockV2Router} from "./moc
 /// and the passage of time. It records what actually happened so the invariants can compare against policy.
 contract VaultHandler is Test {
     struct Env {
-        AccrueVault vault;
+        DiversifyVault vault;
         address owner;
         address operator;
         address destination;
@@ -32,7 +32,7 @@ contract VaultHandler is Test {
     }
 
     Env internal e;
-    AccrueVault internal vault;
+    DiversifyVault internal vault;
 
     /// @dev Something happened that policy forbids. Must stay false.
     bool public violation;
@@ -98,7 +98,7 @@ contract VaultHandler is Test {
         }
         address[5] memory routers = [address(e.r02), address(e.rClassic), address(e.r2), e.thief, e.stranger];
         for (uint256 i; i < routers.length; ++i) {
-            (AccrueVault.RouterKind k, address f) = vault.routerInfo(routers[i]);
+            (DiversifyVault.RouterKind k, address f) = vault.routerInfo(routers[i]);
             acc = bytes.concat(acc, abi.encode(k, f));
         }
         for (uint256 i; i < e.pools.length; ++i) {
@@ -207,9 +207,9 @@ contract VaultHandler is Test {
     function ownerCalls(uint256 which, bool asOperator) external {
         ++attemptedOwnerCalls;
         address caller = asOperator ? e.operator : e.stranger;
-        AccrueVault.TokenConfig[] memory cfgs = new AccrueVault.TokenConfig[](1);
-        cfgs[0] = AccrueVault.TokenConfig(
-            address(e.xyz), AccrueVault.TokenPolicy(type(uint128).max, type(uint128).max, true, true, true)
+        DiversifyVault.TokenConfig[] memory cfgs = new DiversifyVault.TokenConfig[](1);
+        cfgs[0] = DiversifyVault.TokenConfig(
+            address(e.xyz), DiversifyVault.TokenPolicy(type(uint128).max, type(uint128).max, true, true, true)
         );
         address[] memory tokens = new address[](1);
         tokens[0] = address(e.usdc);
@@ -224,7 +224,7 @@ contract VaultHandler is Test {
             abi.encodeCall(vault.setOperator, (caller)),
             abi.encodeCall(vault.setGuardian, (caller)),
             abi.encodeCall(vault.setTokenPolicies, (cfgs)),
-            abi.encodeCall(vault.setRouter, (caller, AccrueVault.RouterKind.V2)),
+            abi.encodeCall(vault.setRouter, (caller, DiversifyVault.RouterKind.V2)),
             abi.encodeCall(vault.setDestination, (caller, true)),
             abi.encodeCall(vault.setMaxSlippageBps, (10_000)),
             abi.encodeCall(vault.setTwapWindow, (60)),
@@ -270,7 +270,7 @@ contract VaultHandler is Test {
     }
 }
 
-contract AccrueVaultInvariantTest is VaultTestBase {
+contract DiversifyVaultInvariantTest is VaultTestBase {
     VaultHandler internal handler;
 
     function setUp() public override {

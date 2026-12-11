@@ -3,7 +3,7 @@ pragma solidity ^0.8.28;
 
 import {Script, console} from "forge-std/Script.sol";
 
-import {AccrueVaultFactory} from "../src/AccrueVaultFactory.sol";
+import {DiversifyVaultFactory} from "../src/DiversifyVaultFactory.sol";
 
 /// @notice Deploys the factory (which deploys the vault implementation in its constructor).
 /// TESTNETS AND LOCAL ANVIL ONLY: the script refuses every other chain. A mainnet deployment is a separate, explicit
@@ -19,16 +19,16 @@ contract Deploy is Script {
 
     error ChainNotAllowed(uint256 chainId);
 
-    function run() external returns (AccrueVaultFactory factory) {
+    function run() external returns (DiversifyVaultFactory factory) {
         uint256 id = block.chainid;
         if (id != ANVIL && id != SEPOLIA && id != BSC_TESTNET) revert ChainNotAllowed(id);
 
         vm.startBroadcast();
-        factory = new AccrueVaultFactory();
+        factory = new DiversifyVaultFactory();
         vm.stopBroadcast();
 
         console.log("chain id                   ", id);
-        console.log("AccrueVaultFactory         ", address(factory));
-        console.log("AccrueVault implementation ", factory.implementation());
+        console.log("DiversifyVaultFactory         ", address(factory));
+        console.log("DiversifyVault implementation ", factory.implementation());
     }
 }

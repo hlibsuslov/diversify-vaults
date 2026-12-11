@@ -3,8 +3,8 @@ pragma solidity ^0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 
-import {AccrueVault} from "../src/AccrueVault.sol";
-import {AccrueVaultFactory} from "../src/AccrueVaultFactory.sol";
+import {DiversifyVault} from "../src/DiversifyVault.sol";
+import {DiversifyVaultFactory} from "../src/DiversifyVaultFactory.sol";
 import {
     MockERC20,
     MockFeeToken,
@@ -19,8 +19,8 @@ import {
 /// @dev Shared fixture: one vault for `owner` with `operator`, mock tokens, pools (all at tick 0, i.e. price 1) and
 /// routers that pay 99.7% of the input.
 abstract contract VaultTestBase is Test {
-    AccrueVaultFactory internal factory;
-    AccrueVault internal vault;
+    DiversifyVaultFactory internal factory;
+    DiversifyVault internal vault;
 
     address internal owner = makeAddr("owner");
     address internal operator = makeAddr("operator");
@@ -82,9 +82,9 @@ abstract contract VaultTestBase is Test {
         poolUsdcFeeOut = _pool(address(usdc), address(feeOut), FEE);
         poolUsdcXyz = _pool(address(usdc), address(xyz), FEE);
 
-        factory = new AccrueVaultFactory();
+        factory = new DiversifyVaultFactory();
         vm.prank(owner);
-        vault = AccrueVault(payable(factory.create(owner, bytes32("salt"), _defaultParams())));
+        vault = DiversifyVault(payable(factory.create(owner, bytes32("salt"), _defaultParams())));
 
         // Router inventories (routers pay outputs from their own balance).
         for (uint256 i; i < 2; ++i) {
@@ -110,7 +110,7 @@ abstract contract VaultTestBase is Test {
         v3f.setPool(a, b, fee, address(p));
     }
 
-    function _defaultParams() internal view returns (AccrueVault.InitParams memory p) {
+    function _defaultParams() internal view returns (DiversifyVault.InitParams memory p) {
         p.operator = operator;
         p.guardian = guardian;
         p.wrappedNative = address(weth);
@@ -118,7 +118,7 @@ abstract contract VaultTestBase is Test {
         p.twapWindow = WINDOW;
         p.allowUncheckedRoutes = false;
 
-        p.tokens = new AccrueVault.TokenConfig[](7);
+        p.tokens = new DiversifyVault.TokenConfig[](7);
         p.tokens[0] = _cfg(address(usdc), CAP_TRADE, CAP_DAY, true, false, false);
         p.tokens[1] = _cfg(address(usdt), 1_000e6, 3_000e6, true, false, false);
         p.tokens[2] = _cfg(address(weth), 10e18, 30e18, true, false, false);
@@ -127,10 +127,10 @@ abstract contract VaultTestBase is Test {
         p.tokens[5] = _cfg(address(mid), 0, 0, false, false, true);
         p.tokens[6] = _cfg(address(xyz), 0, 0, false, false, false); // listed but with every flag off
 
-        p.routers = new AccrueVault.RouterConfig[](3);
-        p.routers[0] = AccrueVault.RouterConfig(address(r02), AccrueVault.RouterKind.V3Router02);
-        p.routers[1] = AccrueVault.RouterConfig(address(rClassic), AccrueVault.RouterKind.V3Classic);
-        p.routers[2] = AccrueVault.RouterConfig(address(r2), AccrueVault.RouterKind.V2);
+        p.routers = new DiversifyVault.RouterConfig[](3);
+        p.routers[0] = DiversifyVault.RouterConfig(address(r02), DiversifyVault.RouterKind.V3Router02);
+        p.routers[1] = DiversifyVault.RouterConfig(address(rClassic), DiversifyVault.RouterKind.V3Classic);
+        p.routers[2] = DiversifyVault.RouterConfig(address(r2), DiversifyVault.RouterKind.V2);
 
         p.destinations = new address[](1);
         p.destinations[0] = destination;
@@ -147,9 +147,9 @@ abstract contract VaultTestBase is Test {
     function _cfg(address token, uint128 perTrade, uint128 perDay, bool allowIn, bool allowOut, bool allowHop)
         internal
         pure
-        returns (AccrueVault.TokenConfig memory)
+        returns (DiversifyVault.TokenConfig memory)
     {
-        return AccrueVault.TokenConfig(token, AccrueVault.TokenPolicy(perTrade, perDay, allowIn, allowOut, allowHop));
+        return DiversifyVault.TokenConfig(token, DiversifyVault.TokenPolicy(perTrade, perDay, allowIn, allowOut, allowHop));
     }
 
     function _path(address a, uint24 fee, address b) internal pure returns (bytes memory) {
@@ -181,7 +181,7 @@ abstract contract VaultTestBase is Test {
     function _setPolicy(address token, uint128 perTrade, uint128 perDay, bool allowIn, bool allowOut, bool allowHop)
         internal
     {
-        AccrueVault.TokenConfig[] memory cfgs = new AccrueVault.TokenConfig[](1);
+        DiversifyVault.TokenConfig[] memory cfgs = new DiversifyVault.TokenConfig[](1);
         cfgs[0] = _cfg(token, perTrade, perDay, allowIn, allowOut, allowHop);
         vm.prank(owner);
         vault.setTokenPolicies(cfgs);

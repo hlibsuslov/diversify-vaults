@@ -1,6 +1,6 @@
-# Accrue vault contracts
+# diversify vault contracts
 
-Non-custodial vaults for the hosted Accrue service ([docs/NON_CUSTODIAL.md](../docs/NON_CUSTODIAL.md)). Each user gets
+Non-custodial vaults for the hosted diversify service ([docs/NON_CUSTODIAL.md](../docs/NON_CUSTODIAL.md)). Each user gets
 their own vault per EVM chain, owned by their wallet. The service holds only an **operator** key, and everything that key
 can do is limited by an on-chain policy that only the owner can change.
 
@@ -11,8 +11,8 @@ external audit and the owner's explicit decision (see "Before mainnet" in the sp
 
 | File | What it is |
 |---|---|
-| `src/AccrueVault.sol` | Vault logic, used as an EIP-1167 clone. `initialize` runs once; the implementation itself is locked. No proxy upgrades, no admin key. |
-| `src/AccrueVaultFactory.sol` | Deploys one clone per `(owner, salt)` with `CREATE2`. `predict(owner, salt)` gives the deposit address before the vault exists. Only the owner can create their own vault, so nobody can deploy it with different parameters. The factory deploys the implementation in its constructor, so the verified factory source is the whole trust base. |
+| `src/DiversifyVault.sol` | Vault logic, used as an EIP-1167 clone. `initialize` runs once; the implementation itself is locked. No proxy upgrades, no admin key. |
+| `src/DiversifyVaultFactory.sol` | Deploys one clone per `(owner, salt)` with `CREATE2`. `predict(owner, salt)` gives the deposit address before the vault exists. Only the owner can create their own vault, so nobody can deploy it with different parameters. The factory deploys the implementation in its constructor, so the verified factory source is the whole trust base. |
 | `src/libraries/TickMath.sol` | `getSqrtPriceAtTick`, ported from Uniswap v4-core (MIT, Solidity 0.8). Source and commit are in the file header. |
 | `src/interfaces/IDex.sol` | The few DEX calls the vault makes. |
 | `script/Deploy.s.sol` | Factory deployment. Refuses every chain except anvil (31337), Sepolia (11155111) and BSC testnet (97). |
@@ -105,17 +105,17 @@ forge test --gas-report
 # Fork tests (live pools). Any archive-less public endpoint works at the latest block:
 FORK_BSC_RPC=https://bsc-rpc.publicnode.com \
 FORK_ETH_RPC=https://ethereum-rpc.publicnode.com \
-forge test --match-path test/AccrueVault.fork.t.sol -vv
+forge test --match-path test/DiversifyVault.fork.t.sol -vv
 # optional: FORK_BSC_BLOCK / FORK_ETH_BLOCK (needs an archive endpoint)
 ```
 
 | Suite | What it covers |
 |---|---|
-| `test/AccrueVault.t.sol` | Pool allowlist (same pair at another fee tier, a rigged pool, a revoked pool, every hop of a multi-hop route), exact wrapped-native minting, oracle failures, every authorization path (operator, guardian, stranger, owner), pause, revoke, two-step ownership, initialize-once, caps and UTC day rollover, TWAP guard boundaries (one wei below the floor reverts), multi-hop, fee, gas refund, V2, fee-on-transfer output, USDT-style approvals, forward allowlist, withdrawals, reentrancy. |
-| `test/AccrueVaultFactory.t.sol` | Predicted address equals deployed address (fuzzed), owner-only creation, deposits before deployment survive, clone bytecode, locked implementation. |
-| `test/AccrueVault.invariant.t.sol` | Random sequences of operator calls, owner-only call attempts, pauses, price moves and time: no policy violation, no token reaches a non-allowlisted address, value only leaves through TWAP-guarded swaps, policy digest unchanged, daily caps hold, no standing approvals. One handler route crosses a real but unlisted pool of an allowed pair and must never succeed. |
+| `test/DiversifyVault.t.sol` | Pool allowlist (same pair at another fee tier, a rigged pool, a revoked pool, every hop of a multi-hop route), exact wrapped-native minting, oracle failures, every authorization path (operator, guardian, stranger, owner), pause, revoke, two-step ownership, initialize-once, caps and UTC day rollover, TWAP guard boundaries (one wei below the floor reverts), multi-hop, fee, gas refund, V2, fee-on-transfer output, USDT-style approvals, forward allowlist, withdrawals, reentrancy. |
+| `test/DiversifyVaultFactory.t.sol` | Predicted address equals deployed address (fuzzed), owner-only creation, deposits before deployment survive, clone bytecode, locked implementation. |
+| `test/DiversifyVault.invariant.t.sol` | Random sequences of operator calls, owner-only call attempts, pauses, price moves and time: no policy violation, no token reaches a non-allowlisted address, value only leaves through TWAP-guarded swaps, policy digest unchanged, daily caps hold, no standing approvals. One handler route crosses a real but unlisted pool of an allowed pair and must never succeed. |
 | `test/TickMath.t.sol` | Reference values computed with 120-digit decimals, bounds, monotonicity. |
-| `test/AccrueVault.fork.t.sol` | Real swaps on BSC (Pancake V3 SwapRouter and SmartRouter, USDT to CAKE, and USDT to WBNB to CAKE) and Ethereum (Uniswap V3 SwapRouter02, USDC to WETH) with `minOut` from the on-chain quoter. Sandwichable `minOut` values and a too-loose `minOut` under tight slippage revert with the guard error; a real liquid pool of the same pair at another fee tier reverts `PoolNotAllowed` until the owner approves it. TWAP expectation agrees with the quoter within 2%; TickMath agrees with live `slot0`. |
+| `test/DiversifyVault.fork.t.sol` | Real swaps on BSC (Pancake V3 SwapRouter and SmartRouter, USDT to CAKE, and USDT to WBNB to CAKE) and Ethereum (Uniswap V3 SwapRouter02, USDC to WETH) with `minOut` from the on-chain quoter. Sandwichable `minOut` values and a too-loose `minOut` under tight slippage revert with the guard error; a real liquid pool of the same pair at another fee tier reverts `PoolNotAllowed` until the owner approves it. TWAP expectation agrees with the quoter within 2%; TickMath agrees with live `slot0`. |
 | `test/Deploy.t.sol` | The deploy script refuses mainnets. |
 
 ## Deploy (testnets and local anvil only)
@@ -145,7 +145,7 @@ Measured with `forge test --gas-report` and the fork tests (fork numbers include
 
 | Operation | Gas |
 |---|---|
-| `AccrueVault` implementation runtime size | 20,051 bytes (limit 24,576) |
+| `DiversifyVault` implementation runtime size | 20,051 bytes (limit 24,576) |
 | Deploy factory (also deploys the implementation) | 4.89M |
 | `factory.create` with 7 token policies, 3 routers, 1 destination, 5 pools | about 741k (clone plus `initialize`) |
 | `swapV3`, BSC, Pancake `SwapRouter`, 1 hop USDT to CAKE | about 330-345k first swap, about 270-310k with warm slots (varies with pool state) |
