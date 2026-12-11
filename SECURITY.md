@@ -20,7 +20,8 @@ We aim to acknowledge within 72 hours. We credit reporters in the release notes 
 - `script/Deploy.s.sol`, including its refusal to deploy outside anvil and the supported testnets.
 - The ABI artifacts in `abi/` and in releases, if they differ from what the contracts expose.
 
-The roles, the guards and the open risks we already accept are listed in [README.md](README.md#roles-and-threat-model).
+The roles, the guards and the open risks we already accept are listed in the README: [Roles](README.md#roles),
+[Known limits](README.md#known-limits) and [Security](README.md#security).
 A report that breaks one of the guards there, or shows a loss beyond the stated risks, is in scope.
 
 ## Out of scope
