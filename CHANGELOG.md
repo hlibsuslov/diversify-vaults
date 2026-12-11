@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+Documentation only: the contracts, their bytecode and the ABI are the same as in 0.1.0.
+
 ### Added
 
 - README pictures drawn by `scripts/diagrams.py` (light and dark): how the vault works, roles, one deposit with the fee
@@ -25,5 +29,6 @@ and the project uses [Semantic Versioning](https://semver.org).
 - ABI artifacts with a manifest (`abi/`, attached to every release): `DiversifyVault.json`, `DiversifyVaultFactory.json`,
   `vault-abi.ts` and `manifest.json` with the sha256 of each file.
 
-[Unreleased]: https://github.com/hlibsuslov/diversify-vaults/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/hlibsuslov/diversify-vaults/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/hlibsuslov/diversify-vaults/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/hlibsuslov/diversify-vaults/releases/tag/v0.1.0
