@@ -43,9 +43,9 @@ export const VAULT_ROUTER_KIND = {
   v2: 3,
 } as const;
 
-export const accrueVaultAbi = ${JSON.stringify(vault, null, 2)} as const;
+export const diversifyVaultAbi = ${JSON.stringify(vault, null, 2)} as const;
 
-export const accrueVaultFactoryAbi = ${JSON.stringify(factory, null, 2)} as const;
+export const diversifyVaultFactoryAbi = ${JSON.stringify(factory, null, 2)} as const;
 `;
 
 writeFileSync(target, out);

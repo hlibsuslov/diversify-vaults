@@ -136,7 +136,7 @@ Then, from the owner's wallet: `factory.create(owner, salt, params)`. The deposi
 forge build && node script/export-abi.mjs
 ```
 
-Writes `apps/server/src/chains/evm/vault-abi.ts` (`accrueVaultAbi`, `accrueVaultFactoryAbi` as `as const` arrays, plus
+Writes `apps/server/src/chains/evm/vault-abi.ts` (`diversifyVaultAbi`, `diversifyVaultFactoryAbi` as `as const` arrays, plus
 `VAULT_ROUTER_KIND`). Do not edit it by hand. `InitParams` ends with `pools` (the allowed V3 pool addresses).
 
 ## Gas
