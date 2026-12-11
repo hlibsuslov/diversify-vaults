@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 500" width="1260" height="500" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img">
+<title>Who can do what in a diversify vault</title>
+<defs><marker id="head-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1D4ED8"/></marker><marker id="head-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#59636E"/></marker></defs>
+<rect width="1260" height="500" fill="#FFFFFF"/>
+<rect x="30" y="40" width="356" height="420" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="60" cy="70" r="15" fill="#1D4ED8"/>
+<text x="60" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">1</text>
+<g transform="translate(208 108)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="-12" cy="0" r="11"/><path d="M-1 0 H25 M17 0 V9 M24 0 V7"/><circle cx="-12" cy="0" r="3" fill="#1D4ED8" stroke="none"/></g>
+<text x="208" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Owner</text>
+<text x="48" y="236" text-anchor="start" font-size="17" font-weight="600" fill="#1D4ED8">can</text>
+<text x="48" y="276" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="68" y="276" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">withdraw anything</text>
+<text x="48" y="306" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="68" y="306" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">pause · unpause</text>
+<text x="48" y="336" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="68" y="336" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">set operator</text>
+<text x="48" y="366" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="68" y="366" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">set guardian</text>
+<text x="48" y="396" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="68" y="396" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">edit the policy</text>
+<text x="226" y="236" text-anchor="start" font-size="17" font-weight="600" fill="#59636E">cannot</text>
+<text x="226" y="276" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="246" y="276" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">change the fee</text>
+<text x="226" y="306" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="246" y="306" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">renounce</text>
+<text x="246" y="336" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">ownership</text>
+<rect x="452" y="40" width="356" height="420" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="482" cy="70" r="15" fill="#1D4ED8"/>
+<text x="482" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">2</text>
+<g transform="translate(630 108)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18.0 0.0 L23.5 4.7 L22.2 9.2 L15.0 10.0 L12.7 12.7 L13.3 20.0 L9.2 22.2 L3.5 17.7 L0.0 18.0 L-4.7 23.5 L-9.2 22.2 L-10.0 15.0 L-12.7 12.7 L-20.0 13.3 L-22.2 9.2 L-17.7 3.5 L-18.0 0.0 L-23.5 -4.7 L-22.2 -9.2 L-15.0 -10.0 L-12.7 -12.7 L-13.3 -20.0 L-9.2 -22.2 L-3.5 -17.7 L-0.0 -18.0 L4.7 -23.5 L9.2 -22.2 L10.0 -15.0 L12.7 -12.7 L20.0 -13.3 L22.2 -9.2 L17.7 -3.5 Z"/><circle r="7"/></g>
+<text x="630" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Operator</text>
+<text x="470" y="236" text-anchor="start" font-size="17" font-weight="600" fill="#1D4ED8">can</text>
+<text x="470" y="276" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="490" y="276" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">wrap native</text>
+<text x="470" y="306" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="490" y="306" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">swap within caps</text>
+<text x="470" y="336" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="490" y="336" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">forward to</text>
+<text x="490" y="366" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">allowed addresses</text>
+<text x="470" y="396" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="490" y="396" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">capped gas refund</text>
+<text x="648" y="236" text-anchor="start" font-size="17" font-weight="600" fill="#59636E">cannot</text>
+<text x="648" y="276" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="668" y="276" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">withdraw</text>
+<text x="648" y="306" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="668" y="306" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">send elsewhere</text>
+<text x="648" y="336" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="668" y="336" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">call other</text>
+<text x="668" y="366" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">contracts</text>
+<text x="648" y="396" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="668" y="396" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">change policy</text>
+<text x="648" y="426" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="668" y="426" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">act while paused</text>
+<rect x="874" y="40" width="356" height="420" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="904" cy="70" r="15" fill="#1D4ED8"/>
+<text x="904" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">3</text>
+<g transform="translate(1052 108)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -26 L22 -18 V-1 C22 13 13 22 0 27 C-13 22 -22 13 -22 -1 V-18 Z"/><path d="M0 -14 V14"/></g>
+<text x="1052" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Guardian</text>
+<text x="892" y="236" text-anchor="start" font-size="17" font-weight="600" fill="#1D4ED8">can</text>
+<text x="892" y="276" text-anchor="start" font-size="17" font-weight="700" fill="#1D4ED8">✓</text>
+<text x="912" y="276" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">pause</text>
+<text x="1070" y="236" text-anchor="start" font-size="17" font-weight="600" fill="#59636E">cannot</text>
+<text x="1070" y="276" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="1090" y="276" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">unpause</text>
+<text x="1070" y="306" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="1090" y="306" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">move funds</text>
+<text x="1070" y="336" text-anchor="start" font-size="17" font-weight="700" fill="#59636E">✕</text>
+<text x="1090" y="336" text-anchor="start" font-size="17" font-weight="400" fill="#1F2328">change anything</text>
+</svg>

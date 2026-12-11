@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img">
+<title>The life of a diversify vault</title>
+<defs><marker id="head-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1D4ED8"/></marker><marker id="head-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#59636E"/></marker></defs>
+<rect width="1260" height="720" fill="#FFFFFF"/>
+<rect x="30" y="40" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="60" cy="70" r="15" fill="#1D4ED8"/>
+<text x="60" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">1</text>
+<g transform="translate(208 108)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-24" y="-24" width="16" height="16" rx="3"/><rect x="-18" y="-18" width="4" height="4" fill="#1D4ED8" stroke="none"/><rect x="8" y="-24" width="16" height="16" rx="3"/><rect x="14" y="-18" width="4" height="4" fill="#1D4ED8" stroke="none"/><rect x="-24" y="8" width="16" height="16" rx="3"/><rect x="-18" y="14" width="4" height="4" fill="#1D4ED8" stroke="none"/><rect x="6" y="6" width="5" height="5" fill="#1D4ED8" stroke="none"/><rect x="16" y="12" width="5" height="5" fill="#1D4ED8" stroke="none"/><rect x="8" y="18" width="5" height="5" fill="#1D4ED8" stroke="none"/><rect x="19" y="21" width="5" height="5" fill="#1D4ED8" stroke="none"/></g>
+<text x="208" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Predicted</text>
+<text x="208" y="230" text-anchor="middle" font-size="21" fill="#59636E">address known · no code yet</text>
+<rect x="452" y="40" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="482" cy="70" r="15" fill="#1D4ED8"/>
+<text x="482" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">2</text>
+<g transform="translate(630 108)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-22" width="50" height="40" rx="6"/><circle cx="-4" cy="-2" r="9"/><path d="M-4 -2 L2 -8 M15 -10 V6 M-17 18 V24 M17 18 V24"/><circle cx="-4" cy="-2" r="2" fill="#1D4ED8" stroke="none"/></g>
+<text x="630" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Active</text>
+<text x="630" y="230" text-anchor="middle" font-size="21" fill="#59636E">operator trades in policy</text>
+<rect x="874" y="40" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="904" cy="70" r="15" fill="#1D4ED8"/>
+<text x="904" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">3</text>
+<g transform="translate(1052 108)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-15" y="-21" width="10" height="42" rx="3"/><rect x="5" y="-21" width="10" height="42" rx="3"/></g>
+<text x="1052" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Paused</text>
+<text x="1052" y="230" text-anchor="middle" font-size="21" fill="#59636E">only the owner unpauses</text>
+<rect x="452" y="400" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="482" cy="430" r="15" fill="#1D4ED8"/>
+<text x="482" y="436" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">4</text>
+<g transform="translate(630 468)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle r="21"/><path d="M-15 -15 L15 15"/></g>
+<text x="630" y="552" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Operator revoked</text>
+<text x="630" y="590" text-anchor="middle" font-size="21" fill="#59636E">service off · funds stay</text>
+<rect x="30" y="400" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="60" cy="430" r="15" fill="#1D4ED8"/>
+<text x="60" y="436" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">5</text>
+<g transform="translate(208 468)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="-12" cy="0" r="11"/><path d="M-1 0 H25 M17 0 V9 M24 0 V7"/><circle cx="-12" cy="0" r="3" fill="#1D4ED8" stroke="none"/></g>
+<text x="208" y="552" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Ownership pending</text>
+<text x="208" y="590" text-anchor="middle" font-size="21" fill="#59636E">two-step transfer</text>
+<path d="M398 150 L440 150" fill="none" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<text x="419" y="136" text-anchor="middle" font-size="19" font-weight="600" fill="#1D4ED8">create</text>
+<path d="M820 132 L862 132" fill="none" stroke="#59636E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M862 168 L820 168" fill="none" stroke="#59636E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<text x="841" y="300" text-anchor="middle" font-size="19" font-weight="400" fill="#59636E">pause: owner or guardian</text>
+<path d="M630 272 L630 388" fill="none" stroke="#59636E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<rect x="548.8" y="310" width="162.4" height="40" rx="20" fill="#FFFFFF" stroke="#59636E" stroke-width="2"/>
+<text x="630" y="337" text-anchor="middle" font-size="20" font-weight="500" fill="#1F2328">setOperator(0)</text>
+<path d="M482 272 L356 388" fill="none" stroke="#59636E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<text x="400" y="326" text-anchor="end" font-size="19" font-weight="400" fill="#59636E">transferOwnership</text>
+<rect x="30" y="648" width="1200" height="44" rx="22" fill="#FFFFFF" stroke="#59636E" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="630" y="677" text-anchor="middle" font-size="20" font-weight="500" fill="#1F2328">The owner can withdraw in every state (a predicted vault: create it first)</text>
+</svg>

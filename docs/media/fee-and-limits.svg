@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 750" width="1260" height="750" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img">
+<title>One deposit through a diversify vault: fee and limits</title>
+<defs><marker id="head-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1D4ED8"/></marker><marker id="head-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#59636E"/></marker></defs>
+<rect width="1260" height="750" fill="#FFFFFF"/>
+<rect x="30" y="110" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="60" cy="140" r="15" fill="#1D4ED8"/>
+<text x="60" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">1</text>
+<g transform="translate(208 178)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -26 V6 M-11 -5 L0 6 L11 -5"/><path d="M-24 2 V20 H24 V2"/></g>
+<text x="208" y="262" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Deposit</text>
+<text x="208" y="300" text-anchor="middle" font-size="21" fill="#59636E">100 USDC to the vault</text>
+<rect x="452" y="110" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="482" cy="140" r="15" fill="#1D4ED8"/>
+<text x="482" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">2</text>
+<g transform="translate(630 178)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 -16 L-19 -11 L-11 -21"/><path d="M-1 -16 H24"/><path d="M-24 0 L-19 5 L-11 -5"/><path d="M-1 0 H24"/><path d="M-24 16 L-19 21 L-11 11"/><path d="M-1 16 H24"/></g>
+<text x="630" y="262" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Caps</text>
+<text x="630" y="300" text-anchor="middle" font-size="21" fill="#59636E">on 100 · per trade · per day</text>
+<rect x="874" y="110" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="904" cy="140" r="15" fill="#1D4ED8"/>
+<text x="904" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">3</text>
+<g transform="translate(1052 178)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0 L0 -23 A23 23 0 0 1 17.6 14.8 Z" fill="#1D4ED8" fill-opacity="0.22" stroke="none"/><circle r="23"/><path d="M0 0 L0.0 -23.0"/><path d="M0 0 L17.6 14.8"/><path d="M0 0 L-21.6 7.9"/></g>
+<text x="1052" y="262" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Service fee</text>
+<text x="1052" y="300" text-anchor="middle" font-size="21" fill="#59636E">≤ 1% · fixed at creation</text>
+<rect x="874" y="450" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="2"/>
+<circle cx="904" cy="480" r="15" fill="#1D4ED8"/>
+<text x="904" y="486" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">4</text>
+<g transform="translate(1052 518)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -9 H20 M12 -17 L20 -9 L12 -1"/><path d="M22 9 H-20 M-12 1 L-20 9 L-12 17"/></g>
+<text x="1052" y="602" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Swap</text>
+<text x="1052" y="640" text-anchor="middle" font-size="21" fill="#59636E">99 USDC in · TWAP floor</text>
+<rect x="30" y="450" width="356" height="220" rx="18" fill="#F6F8FA" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="60" cy="480" r="15" fill="#1D4ED8"/>
+<text x="60" y="486" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">5</text>
+<g transform="translate(208 518)" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-17" width="50" height="36" rx="6"/><path d="M-19 -17 L12 -26 L15 -17"/><rect x="8" y="-4" width="17" height="11" rx="3"/></g>
+<text x="208" y="602" text-anchor="middle" font-size="35" font-weight="600" fill="#1F2328">Forward</text>
+<text x="208" y="640" text-anchor="middle" font-size="21" fill="#59636E">you or an allowed address</text>
+<path d="M398 220 L440 220" fill="none" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M820 220 L862 220" fill="none" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M1052 98 L1052 76" fill="none" stroke="#59636E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<rect x="933.7" y="30" width="236.6" height="40" rx="20" fill="#FFFFFF" stroke="#59636E" stroke-width="2"/>
+<text x="1052" y="57" text-anchor="middle" font-size="20" font-weight="500" fill="#1F2328">1 USDC → feeRecipient</text>
+<path d="M1052 342 L1052 438" fill="none" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M862 560 L398 560" fill="none" stroke="#1D4ED8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<text x="630" y="546" text-anchor="middle" font-size="19" font-weight="600" fill="#1D4ED8">forward bought tokens</text>
+<path d="M862 638 L834.4 638" fill="none" stroke="#59636E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7" marker-end="url(#head-mute)"/>
+<rect x="411.6" y="618" width="416.8" height="40" rx="20" fill="#FFFFFF" stroke="#59636E" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="620" y="645" text-anchor="middle" font-size="20" font-weight="500" fill="#1F2328">gas refund · capped per tx and per day</text>
+<text x="630" y="720" text-anchor="middle" font-size="19" font-weight="400" fill="#59636E">Example numbers. Caps count the gross 100; the TWAP floor and the swap use the 99 left after the fee.</text>
+</svg>

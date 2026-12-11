@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 730" width="1260" height="730" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img">
+<title>What a diversify vault checks on every swap, in order</title>
+<defs><marker id="head-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4C8DFF"/></marker><marker id="head-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9198A1"/></marker></defs>
+<rect width="1260" height="730" fill="#0D1117"/>
+<rect x="30" y="40" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="60" cy="70" r="15" fill="#4C8DFF"/>
+<text x="60" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">1</text>
+<g transform="translate(208 108)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18.0 0.0 L23.5 4.7 L22.2 9.2 L15.0 10.0 L12.7 12.7 L13.3 20.0 L9.2 22.2 L3.5 17.7 L0.0 18.0 L-4.7 23.5 L-9.2 22.2 L-10.0 15.0 L-12.7 12.7 L-20.0 13.3 L-22.2 9.2 L-17.7 3.5 L-18.0 0.0 L-23.5 -4.7 L-22.2 -9.2 L-15.0 -10.0 L-12.7 -12.7 L-13.3 -20.0 L-9.2 -22.2 L-3.5 -17.7 L-0.0 -18.0 L4.7 -23.5 L9.2 -22.2 L10.0 -15.0 L12.7 -12.7 L20.0 -13.3 L22.2 -9.2 L17.7 -3.5 Z"/><circle r="7"/></g>
+<text x="208" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Who</text>
+<text x="208" y="230" text-anchor="middle" font-size="21" fill="#9198A1">operator · not paused</text>
+<rect x="452" y="40" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="482" cy="70" r="15" fill="#4C8DFF"/>
+<text x="482" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">2</text>
+<g transform="translate(630 108)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -9 H20 M12 -17 L20 -9 L12 -1"/><path d="M22 9 H-20 M-12 1 L-20 9 L-12 17"/></g>
+<text x="630" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Where</text>
+<text x="630" y="230" text-anchor="middle" font-size="21" fill="#9198A1">allowed router · ≤ 4 hops</text>
+<rect x="874" y="40" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="904" cy="70" r="15" fill="#4C8DFF"/>
+<text x="904" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">3</text>
+<g transform="translate(1052 108)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 -16 L-19 -11 L-11 -21"/><path d="M-1 -16 H24"/><path d="M-24 0 L-19 5 L-11 -5"/><path d="M-1 0 H24"/><path d="M-24 16 L-19 21 L-11 11"/><path d="M-1 16 H24"/></g>
+<text x="1052" y="192" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">What</text>
+<text x="1052" y="230" text-anchor="middle" font-size="21" fill="#9198A1">token out · hop tokens</text>
+<rect x="874" y="390" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="904" cy="420" r="15" fill="#4C8DFF"/>
+<text x="904" y="426" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">4</text>
+<g transform="translate(1052 458)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0 L0 -23 A23 23 0 0 1 17.6 14.8 Z" fill="#4C8DFF" fill-opacity="0.22" stroke="none"/><circle r="23"/><path d="M0 0 L0.0 -23.0"/><path d="M0 0 L17.6 14.8"/><path d="M0 0 L-21.6 7.9"/></g>
+<text x="1052" y="542" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">How much</text>
+<text x="1052" y="580" text-anchor="middle" font-size="21" fill="#9198A1">token in · trade &amp; day caps</text>
+<rect x="452" y="390" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="482" cy="420" r="15" fill="#4C8DFF"/>
+<text x="482" y="426" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">5</text>
+<g transform="translate(630 458)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -13.2 A16 16 0 0 1 0 13.2 A16 16 0 0 1 0 -13.2 Z" fill="#4C8DFF" fill-opacity="0.22" stroke="none"/><circle cx="-9" cy="0" r="16"/><circle cx="9" cy="0" r="16"/></g>
+<text x="630" y="542" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Price</text>
+<text x="630" y="580" text-anchor="middle" font-size="21" fill="#9198A1">allowed pools · TWAP floor</text>
+<rect x="30" y="390" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="60" cy="420" r="15" fill="#4C8DFF"/>
+<text x="60" y="426" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">6</text>
+<g transform="translate(208 458)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-22" width="50" height="40" rx="6"/><circle cx="-4" cy="-2" r="9"/><path d="M-4 -2 L2 -8 M15 -10 V6 M-17 18 V24 M17 18 V24"/><circle cx="-4" cy="-2" r="2" fill="#4C8DFF" stroke="none"/></g>
+<text x="208" y="542" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Result</text>
+<text x="208" y="580" text-anchor="middle" font-size="21" fill="#9198A1">received ≥ min out</text>
+<rect x="30" y="300" width="1090" height="50" rx="25" fill="#0D1117" stroke="#9198A1" stroke-width="2"/>
+<g transform="translate(64 325) scale(0.7)" fill="none" stroke="#9198A1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle r="21"/><path d="M-15 -15 L15 15"/></g>
+<text x="96" y="332" text-anchor="start" font-size="20" font-weight="600" fill="#9198A1">revert · nothing moves</text>
+<path d="M208 272 L208 294" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M630 272 L630 294" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M1052 272 L1052 294" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M1052 378 L1052 356" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M630 378 L630 356" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M208 378 L208 356" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<path d="M398 150 L440 150" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M820 150 L862 150" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M1180 272 L1180 378" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M862 500 L820 500" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M440 500 L398 500" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M208 622 L208 654" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<rect x="148.0" y="660" width="120.0" height="40" rx="20" fill="#0D1117" stroke="#9198A1" stroke-width="2"/>
+<text x="208" y="687" text-anchor="middle" font-size="20" font-weight="500" fill="#E6EDF3">Swapped</text>
+<text x="472" y="687" text-anchor="start" font-size="19" font-weight="400" fill="#9198A1">Each gate has its own error; the list is under the picture.</text>
+</svg>
