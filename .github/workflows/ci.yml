@@ -40,6 +40,15 @@ jobs:
             echo "::error::abi/ is out of date: run 'forge build && node script/export-abi.mjs' and commit abi/"
             exit 1
           fi
+      # The README pictures come from scripts/diagrams.py (standard library only); the committed SVGs must match it.
+      - name: Diagrams match scripts/diagrams.py
+        run: |
+          python3 scripts/diagrams.py
+          if ! git diff --exit-code -- docs/media/ || [ -n "$(git status --porcelain -- docs/media)" ]; then
+            git status --porcelain -- docs/media
+            echo "::error::docs/media/ is out of date: run 'python3 scripts/diagrams.py' and commit docs/media/"
+            exit 1
+          fi
 
   # Secrets cannot be read in a job's `if`, so this job tells the next one whether any RPC secret is set.
   fork-secrets:

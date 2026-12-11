@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 790" width="1260" height="790" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img">
+<title>How a diversify vault works</title>
+<defs><marker id="head-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4C8DFF"/></marker><marker id="head-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9198A1"/></marker></defs>
+<rect width="1260" height="790" fill="#0D1117"/>
+<rect x="30" y="100" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="60" cy="130" r="15" fill="#4C8DFF"/>
+<text x="60" y="136" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">1</text>
+<g transform="translate(208 168)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="-12" cy="0" r="11"/><path d="M-1 0 H25 M17 0 V9 M24 0 V7"/><circle cx="-12" cy="0" r="3" fill="#4C8DFF" stroke="none"/></g>
+<text x="208" y="252" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Your wallet</text>
+<text x="208" y="290" text-anchor="middle" font-size="21" fill="#9198A1">owner · sets the rules</text>
+<rect x="452" y="100" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="482" cy="130" r="15" fill="#4C8DFF"/>
+<text x="482" y="136" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">2</text>
+<g transform="translate(630 168)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-25 23 V-4 L-11 5 V-4 L3 5 V-4 L17 5 V-24 H25 V23 Z"/><rect x="-18" y="10" width="6" height="6" fill="#4C8DFF" stroke="none"/><rect x="-4" y="10" width="6" height="6" fill="#4C8DFF" stroke="none"/><rect x="10" y="10" width="6" height="6" fill="#4C8DFF" stroke="none"/></g>
+<text x="630" y="252" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Factory</text>
+<text x="630" y="290" text-anchor="middle" font-size="21" fill="#9198A1">CREATE2 · EIP-1167 clone</text>
+<rect x="874" y="100" width="356" height="220" rx="18" fill="#161B22" stroke="#4C8DFF" stroke-width="2.5"/>
+<circle cx="904" cy="130" r="15" fill="#4C8DFF"/>
+<text x="904" y="136" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">3</text>
+<g transform="translate(1052 168)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-22" width="50" height="40" rx="6"/><circle cx="-4" cy="-2" r="9"/><path d="M-4 -2 L2 -8 M15 -10 V6 M-17 18 V24 M17 18 V24"/><circle cx="-4" cy="-2" r="2" fill="#4C8DFF" stroke="none"/></g>
+<text x="1052" y="252" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Your vault</text>
+<text x="1052" y="290" text-anchor="middle" font-size="21" fill="#9198A1">your funds · on-chain policy</text>
+<rect x="874" y="490" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="904" cy="520" r="15" fill="#4C8DFF"/>
+<text x="904" y="526" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">4</text>
+<g transform="translate(1052 558)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -9 H20 M12 -17 L20 -9 L12 -1"/><path d="M22 9 H-20 M-12 1 L-20 9 L-12 17"/></g>
+<text x="1052" y="642" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">DEX swap</text>
+<text x="1052" y="680" text-anchor="middle" font-size="21" fill="#9198A1">allowed pools · TWAP floor</text>
+<rect x="30" y="490" width="356" height="220" rx="18" fill="#161B22" stroke="#30363D" stroke-width="2"/>
+<circle cx="60" cy="520" r="15" fill="#4C8DFF"/>
+<text x="60" y="526" text-anchor="middle" font-size="17" font-weight="700" fill="#0D1117">5</text>
+<g transform="translate(208 558)" fill="none" stroke="#4C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-17" width="50" height="36" rx="6"/><path d="M-19 -17 L12 -26 L15 -17"/><rect x="8" y="-4" width="17" height="11" rx="3"/></g>
+<text x="208" y="642" text-anchor="middle" font-size="35" font-weight="600" fill="#E6EDF3">Destination</text>
+<text x="208" y="680" text-anchor="middle" font-size="21" fill="#9198A1">you or an address you allowed</text>
+<path d="M398 210 L440 210" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<text x="419" y="196" text-anchor="middle" font-size="19" font-weight="600" fill="#4C8DFF">create</text>
+<path d="M820 210 L862 210" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<path d="M1162 332 L1162 478" fill="none" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<rect x="1080.8" y="355" width="162.4" height="40" rx="20" fill="#0D1117" stroke="#9198A1" stroke-width="2"/>
+<text x="1162" y="382" text-anchor="middle" font-size="20" font-weight="500" fill="#E6EDF3">operator signs</text>
+<path d="M952 478 L952 332" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-mute)"/>
+<text x="966" y="424" text-anchor="start" font-size="19" font-weight="400" fill="#9198A1">bought tokens</text>
+<text x="966" y="452" text-anchor="start" font-size="19" font-weight="400" fill="#9198A1">stay in the vault</text>
+<path d="M862 280 L841 280 L841 600 L398 600" fill="none" stroke="#4C8DFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#head-accent)"/>
+<text x="613.5" y="586" text-anchor="middle" font-size="19" font-weight="600" fill="#4C8DFF">forward</text>
+<path d="M1052 88 L1052 50 L208 50 L208 88" fill="none" stroke="#9198A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7" marker-end="url(#head-mute)"/>
+<rect x="389.8" y="30" width="480.4" height="40" rx="20" fill="#0D1117" stroke="#9198A1" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="630" y="57" text-anchor="middle" font-size="20" font-weight="500" fill="#E6EDF3">withdraw · owner · anytime, even when paused</text>
+<text x="630" y="760" text-anchor="middle" font-size="19" font-weight="400" fill="#9198A1">The operator can trade and forward only inside the policy. It cannot withdraw.</text>
+</svg>
