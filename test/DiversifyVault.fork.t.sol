@@ -5,8 +5,8 @@ import {Test} from "forge-std/Test.sol";
 import {console} from "forge-std/console.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import {AccrueVault} from "../src/AccrueVault.sol";
-import {AccrueVaultFactory} from "../src/AccrueVaultFactory.sol";
+import {DiversifyVault} from "../src/DiversifyVault.sol";
+import {DiversifyVaultFactory} from "../src/DiversifyVaultFactory.sol";
 import {ISwapRouter02, ISwapRouterClassic} from "../src/interfaces/IDex.sol";
 import {TickMath} from "../src/libraries/TickMath.sol";
 
@@ -32,8 +32,8 @@ contract TickMathForkHarness {
 /// Optional: FORK_BSC_BLOCK / FORK_ETH_BLOCK to pin a block (needs an archive endpoint).
 /// Router, factory and token addresses are the ones verified in apps/server/src/chains/evm/dexes.ts.
 abstract contract ForkBase is Test {
-    AccrueVaultFactory internal factory;
-    AccrueVault internal vault;
+    DiversifyVaultFactory internal factory;
+    DiversifyVault internal vault;
 
     address internal owner = makeAddr("owner");
     address internal operator = makeAddr("operator");
@@ -58,20 +58,20 @@ abstract contract ForkBase is Test {
         uint256 pinned = vm.envOr(blockVar, uint256(0));
         if (pinned == 0) vm.createSelectFork(rpc);
         else vm.createSelectFork(rpc, pinned);
-        factory = new AccrueVaultFactory();
+        factory = new DiversifyVaultFactory();
     }
 
     function _cfg(address token, uint128 perTrade, uint128 perDay, bool allowIn, bool allowOut, bool allowHop)
         internal
         pure
-        returns (AccrueVault.TokenConfig memory)
+        returns (DiversifyVault.TokenConfig memory)
     {
-        return AccrueVault.TokenConfig(token, AccrueVault.TokenPolicy(perTrade, perDay, allowIn, allowOut, allowHop));
+        return DiversifyVault.TokenConfig(token, DiversifyVault.TokenPolicy(perTrade, perDay, allowIn, allowOut, allowHop));
     }
 
-    function _create(AccrueVault.InitParams memory p, bytes32 salt) internal returns (AccrueVault v) {
+    function _create(DiversifyVault.InitParams memory p, bytes32 salt) internal returns (DiversifyVault v) {
         vm.prank(owner);
-        v = AccrueVault(payable(factory.create(owner, salt, p)));
+        v = DiversifyVault(payable(factory.create(owner, salt, p)));
     }
 
     function _quote(Market memory m, bytes memory path) internal returns (uint256 amountOut) {
@@ -84,7 +84,7 @@ abstract contract ForkBase is Test {
 
     /// @dev Core scenario shared by both chains: a real swap with minOut from the on-chain quoter passes the guard,
     /// a minOut that would allow a sandwich does not, and a tight slippage setting rejects an otherwise fine minOut.
-    function _swapAndGuard(Market memory m, AccrueVault v) internal {
+    function _swapAndGuard(Market memory m, DiversifyVault v) internal {
         bytes memory path = _onePool(m);
         uint256 quoted = _quote(m, path);
         uint256 floor = _expectationMatchesQuoter(m, v, path, quoted);
@@ -94,7 +94,7 @@ abstract contract ForkBase is Test {
     }
 
     /// @dev The on-chain TWAP math must agree with the live pool price (same pair, a few minutes of drift at most).
-    function _expectationMatchesQuoter(Market memory m, AccrueVault v, bytes memory path, uint256 quoted)
+    function _expectationMatchesQuoter(Market memory m, DiversifyVault v, bytes memory path, uint256 quoted)
         internal
         view
         returns (uint256 floor)
@@ -110,7 +110,7 @@ abstract contract ForkBase is Test {
 
     function _rejectsSandwichableMinOut(
         Market memory m,
-        AccrueVault v,
+        DiversifyVault v,
         bytes memory path,
         uint256 quoted,
         uint256 floor
@@ -118,13 +118,13 @@ abstract contract ForkBase is Test {
         uint256[3] memory lows = [uint256(0), quoted / 2, floor - 1];
         for (uint256 i; i < lows.length; ++i) {
             vm.prank(operator);
-            vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, lows[i], floor));
+            vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, lows[i], floor));
             v.swapV3(m.router, path, m.amountIn, lows[i]);
         }
     }
 
     /// @dev minOut = 0.5% below the quoter, the way the engine would set it.
-    function _swapAtQuote(Market memory m, AccrueVault v, bytes memory path, uint256 quoted) internal {
+    function _swapAtQuote(Market memory m, DiversifyVault v, bytes memory path, uint256 quoted) internal {
         uint256 minOut = (quoted * 9_950) / 10_000;
         uint256 inBefore = IERC20(m.tokenIn).balanceOf(address(v));
         uint256 outBefore = IERC20(m.tokenOut).balanceOf(address(v));
@@ -141,23 +141,23 @@ abstract contract ForkBase is Test {
     }
 
     /// @dev With a 0.01% tolerance a minOut 5% below the quote is no longer acceptable.
-    function _tightSlippageRejects(Market memory m, AccrueVault v, bytes memory path, uint256 quoted) internal {
+    function _tightSlippageRejects(Market memory m, DiversifyVault v, bytes memory path, uint256 quoted) internal {
         vm.prank(owner);
         v.setMaxSlippageBps(1);
         (, uint256 tightFloor) = v.quoteV3(m.router, path, m.amountIn);
         uint256 lowMinOut = (quoted * 9_500) / 10_000;
         assertLt(lowMinOut, tightFloor);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, lowMinOut, tightFloor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, lowMinOut, tightFloor));
         v.swapV3(m.router, path, m.amountIn, lowMinOut);
     }
 
     /// @dev After a swap the operator can only hand bought tokens to the owner or a registered destination.
-    function _forwardAndWithdraw(AccrueVault v, address tokenOut) internal {
+    function _forwardAndWithdraw(DiversifyVault v, address tokenOut) internal {
         uint256 bal = IERC20(tokenOut).balanceOf(address(v));
         assertGt(bal, 0);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, thief));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, thief));
         v.forward(tokenOut, bal, thief);
 
         vm.prank(operator);
@@ -186,7 +186,7 @@ abstract contract ForkBase is Test {
     }
 }
 
-contract AccrueVaultForkBscTest is ForkBase {
+contract DiversifyVaultForkBscTest is ForkBase {
     // dexes.ts, chain "bsc"
     address internal constant USDT = 0x55d398326f99059fF775485246999027B3197955;
     address internal constant WBNB = 0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c;
@@ -213,18 +213,18 @@ contract AccrueVaultForkBscTest is ForkBase {
     function setUp() public {
         _forkOrSkip("FORK_BSC_RPC", "FORK_BSC_BLOCK");
 
-        AccrueVault.InitParams memory p;
+        DiversifyVault.InitParams memory p;
         p.operator = operator;
         p.wrappedNative = WBNB;
         p.maxSlippageBps = 300;
         p.twapWindow = 300;
-        p.tokens = new AccrueVault.TokenConfig[](3);
+        p.tokens = new DiversifyVault.TokenConfig[](3);
         p.tokens[0] = _cfg(USDT, 20_000e18, 100_000e18, true, false, false);
         p.tokens[1] = _cfg(CAKE, 0, 0, false, true, false);
         p.tokens[2] = _cfg(WBNB, 0, 0, false, false, true);
-        p.routers = new AccrueVault.RouterConfig[](2);
-        p.routers[0] = AccrueVault.RouterConfig(PANCAKE_V3_SWAP_ROUTER, AccrueVault.RouterKind.V3Classic);
-        p.routers[1] = AccrueVault.RouterConfig(PANCAKE_SMART_ROUTER, AccrueVault.RouterKind.V3Router02);
+        p.routers = new DiversifyVault.RouterConfig[](2);
+        p.routers[0] = DiversifyVault.RouterConfig(PANCAKE_V3_SWAP_ROUTER, DiversifyVault.RouterKind.V3Classic);
+        p.routers[1] = DiversifyVault.RouterConfig(PANCAKE_SMART_ROUTER, DiversifyVault.RouterKind.V3Router02);
         p.pools = new address[](3);
         p.pools[0] = POOL_USDT_CAKE_2500;
         p.pools[1] = POOL_USDT_WBNB_500;
@@ -268,7 +268,7 @@ contract AccrueVaultForkBscTest is ForkBase {
         assertGe(minOut, floor);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, quoted / 3, floor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, quoted / 3, floor));
         vault.swapV3(PANCAKE_V3_SWAP_ROUTER, path, m.amountIn, quoted / 3);
 
         uint256 gasBefore = gasleft();
@@ -284,7 +284,7 @@ contract AccrueVaultForkBscTest is ForkBase {
         for (uint256 i; i < 2; ++i) {
             address router = i == 0 ? PANCAKE_V3_SWAP_ROUTER : PANCAKE_SMART_ROUTER;
             vm.prank(operator);
-            vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, POOL_USDT_CAKE_500_UNLISTED));
+            vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, POOL_USDT_CAKE_500_UNLISTED));
             vault.swapV3(router, path, 1_000e18, 1);
         }
 
@@ -301,13 +301,13 @@ contract AccrueVaultForkBscTest is ForkBase {
 
     function test_bsc_hopThroughUnlistedTokenRejected() public {
         // Same route, but the owner never allowed WBNB as a hop.
-        AccrueVault.TokenConfig[] memory cfg = new AccrueVault.TokenConfig[](1);
+        DiversifyVault.TokenConfig[] memory cfg = new DiversifyVault.TokenConfig[](1);
         cfg[0] = _cfg(WBNB, 0, 0, false, false, false);
         vm.prank(owner);
         vault.setTokenPolicies(cfg);
         bytes memory path = abi.encodePacked(USDT, FEE_USDT_WBNB, WBNB, FEE_WBNB_CAKE, CAKE);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.HopTokenNotAllowed.selector, WBNB));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.HopTokenNotAllowed.selector, WBNB));
         vault.swapV3(PANCAKE_V3_SWAP_ROUTER, path, 1_000e18, 1);
     }
 
@@ -321,7 +321,7 @@ contract AccrueVaultForkBscTest is ForkBase {
     }
 
     function test_bsc_serviceFeeAndGasRefundOnRealSwap() public {
-        AccrueVault.InitParams memory p;
+        DiversifyVault.InitParams memory p;
         p.operator = operator;
         p.wrappedNative = WBNB;
         p.feeBps = 50;
@@ -330,14 +330,14 @@ contract AccrueVaultForkBscTest is ForkBase {
         p.twapWindow = 300;
         p.gasRefundCapPerTx = 0.01 ether;
         p.gasRefundCapPerDay = 0.02 ether;
-        p.tokens = new AccrueVault.TokenConfig[](2);
+        p.tokens = new DiversifyVault.TokenConfig[](2);
         p.tokens[0] = _cfg(USDT, 20_000e18, 100_000e18, true, false, false);
         p.tokens[1] = _cfg(CAKE, 0, 0, false, true, false);
-        p.routers = new AccrueVault.RouterConfig[](1);
-        p.routers[0] = AccrueVault.RouterConfig(PANCAKE_V3_SWAP_ROUTER, AccrueVault.RouterKind.V3Classic);
+        p.routers = new DiversifyVault.RouterConfig[](1);
+        p.routers[0] = DiversifyVault.RouterConfig(PANCAKE_V3_SWAP_ROUTER, DiversifyVault.RouterKind.V3Classic);
         p.pools = new address[](1);
         p.pools[0] = POOL_USDT_CAKE_2500;
-        AccrueVault v = _create(p, bytes32("bsc-fee"));
+        DiversifyVault v = _create(p, bytes32("bsc-fee"));
         deal(USDT, address(v), 10_000e18);
         vm.deal(address(v), 1 ether);
 
@@ -405,7 +405,7 @@ contract AccrueVaultForkBscTest is ForkBase {
     }
 }
 
-contract AccrueVaultForkEthTest is ForkBase {
+contract DiversifyVaultForkEthTest is ForkBase {
     // dexes.ts, chain "ethereum"
     address internal constant USDC = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48;
     address internal constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
@@ -421,16 +421,16 @@ contract AccrueVaultForkEthTest is ForkBase {
     function setUp() public {
         _forkOrSkip("FORK_ETH_RPC", "FORK_ETH_BLOCK");
 
-        AccrueVault.InitParams memory p;
+        DiversifyVault.InitParams memory p;
         p.operator = operator;
         p.wrappedNative = WETH;
         p.maxSlippageBps = 300;
         p.twapWindow = 600;
-        p.tokens = new AccrueVault.TokenConfig[](2);
+        p.tokens = new DiversifyVault.TokenConfig[](2);
         p.tokens[0] = _cfg(USDC, 50_000e6, 200_000e6, true, false, false);
         p.tokens[1] = _cfg(WETH, 0, 0, false, true, false);
-        p.routers = new AccrueVault.RouterConfig[](1);
-        p.routers[0] = AccrueVault.RouterConfig(UNI_SWAP_ROUTER02, AccrueVault.RouterKind.V3Router02);
+        p.routers = new DiversifyVault.RouterConfig[](1);
+        p.routers[0] = DiversifyVault.RouterConfig(UNI_SWAP_ROUTER02, DiversifyVault.RouterKind.V3Router02);
         p.pools = new address[](1);
         p.pools[0] = POOL_USDC_WETH_500;
         vault = _create(p, bytes32("eth"));
@@ -469,7 +469,7 @@ contract AccrueVaultForkEthTest is ForkBase {
     function test_eth_realPoolOfSamePairButNotAllowlisted_reverts() public {
         bytes memory path = abi.encodePacked(USDC, uint24(3000), WETH);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, POOL_USDC_WETH_3000_UNLISTED));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, POOL_USDC_WETH_3000_UNLISTED));
         vault.swapV3(UNI_SWAP_ROUTER02, path, 10_000e6, 1);
     }
 
@@ -477,7 +477,7 @@ contract AccrueVaultForkEthTest is ForkBase {
         Market memory m = _market();
         bytes memory path = _onePool(m);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerTrade.selector, 50_001e6, 50_000e6));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerTrade.selector, 50_001e6, 50_000e6));
         vault.swapV3(m.router, path, 50_001e6, 0);
     }
 

@@ -21,7 +21,7 @@ import {
 } from "./interfaces/IDex.sol";
 import {TickMath} from "./libraries/TickMath.sol";
 
-/// @title AccrueVault
+/// @title DiversifyVault
 /// @notice Non-custodial vault owned by one wallet. A hosted service holds only the OPERATOR key; everything the
 /// operator can do is bounded by an on-chain policy that only the owner can change.
 ///
@@ -38,9 +38,9 @@ import {TickMath} from "./libraries/TickMath.sol";
 /// midnight. The gas refund is an estimate (gas used since entry plus 21000 plus 16 gas for every calldata byte, times
 /// `tx.gasprice`), bounded by the owner's caps.
 ///
-/// One vault is an EIP-1167 clone of the implementation held by `AccrueVaultFactory`. No proxy upgrades, no admin
+/// One vault is an EIP-1167 clone of the implementation held by `DiversifyVaultFactory`. No proxy upgrades, no admin
 /// keys: the only privileged account is the owner (two-step transfer, renouncing disabled).
-contract AccrueVault is Ownable2Step, Pausable, ReentrancyGuard, Initializable {
+contract DiversifyVault is Ownable2Step, Pausable, ReentrancyGuard, Initializable {
     using SafeERC20 for IERC20;
 
     /*//////////////////////////////////////////////////////////////

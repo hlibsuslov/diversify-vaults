@@ -6,14 +6,14 @@ import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.s
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-import {AccrueVault} from "../src/AccrueVault.sol";
+import {DiversifyVault} from "../src/DiversifyVault.sol";
 import {ISwapRouter02} from "../src/interfaces/IDex.sol";
 import {VaultTestBase} from "./VaultTestBase.sol";
 import {MockBadWETH, MockERC20, MockV3Pool} from "./mocks/Mocks.sol";
 
 /// @dev Acts as operator and as an allowed router; on swap it tries to re-enter the vault.
 contract ReentrantRouter {
-    AccrueVault internal vault;
+    DiversifyVault internal vault;
     address internal immutable FACTORY;
     address internal immutable TOKEN;
     address internal immutable TO;
@@ -28,7 +28,7 @@ contract ReentrantRouter {
         return FACTORY;
     }
 
-    function attack(AccrueVault v, bytes calldata path, uint256 amountIn, uint256 minOut) external {
+    function attack(DiversifyVault v, bytes calldata path, uint256 amountIn, uint256 minOut) external {
         vault = v;
         v.swapV3(address(this), path, amountIn, minOut);
     }
@@ -41,24 +41,24 @@ contract ReentrantRouter {
 
 /// @dev Operator contract with no receive(): native refunds to it fail.
 contract RejectingOperator {
-    function go(AccrueVault v, address router, bytes calldata path, uint256 amountIn, uint256 minOut) external {
+    function go(DiversifyVault v, address router, bytes calldata path, uint256 amountIn, uint256 minOut) external {
         v.swapV3(router, path, amountIn, minOut);
     }
 }
 
 contract RejectingOwner {
-    function withdraw(AccrueVault v, uint256 amount) external {
+    function withdraw(DiversifyVault v, uint256 amount) external {
         v.withdrawNative(amount, address(this));
     }
 }
 
-contract AccrueVaultTest is VaultTestBase {
+contract DiversifyVaultTest is VaultTestBase {
     /*//////////////////////////////////////////////////////////////
                               AUTHORIZATION
     //////////////////////////////////////////////////////////////*/
 
     function _ownerOnlyCalls() internal view returns (bytes[] memory calls) {
-        AccrueVault.TokenConfig[] memory cfgs = new AccrueVault.TokenConfig[](1);
+        DiversifyVault.TokenConfig[] memory cfgs = new DiversifyVault.TokenConfig[](1);
         cfgs[0] = _cfg(address(xyz), type(uint128).max, type(uint128).max, true, true, true);
         address[] memory tokens = new address[](1);
         tokens[0] = address(usdc);
@@ -73,7 +73,7 @@ contract AccrueVaultTest is VaultTestBase {
         calls[3] = abi.encodeCall(vault.setOperator, (thief));
         calls[4] = abi.encodeCall(vault.setGuardian, (thief));
         calls[5] = abi.encodeCall(vault.setTokenPolicies, (cfgs));
-        calls[6] = abi.encodeCall(vault.setRouter, (address(r02), AccrueVault.RouterKind.None));
+        calls[6] = abi.encodeCall(vault.setRouter, (address(r02), DiversifyVault.RouterKind.None));
         calls[7] = abi.encodeCall(vault.setDestination, (thief, true));
         calls[8] = abi.encodeCall(vault.setMaxSlippageBps, (10_000));
         calls[9] = abi.encodeCall(vault.setTwapWindow, (60));
@@ -120,14 +120,14 @@ contract AccrueVaultTest is VaultTestBase {
                 vm.prank(callers[c]);
                 (bool ok, bytes memory ret) = address(vault).call(calls[i]);
                 assertFalse(ok);
-                assertEq(bytes4(ret), AccrueVault.NotOperator.selector);
+                assertEq(bytes4(ret), DiversifyVault.NotOperator.selector);
             }
         }
     }
 
     function test_operator_cannotPauseOrUnpause() public {
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.NotOwnerOrGuardian.selector);
+        vm.expectRevert(DiversifyVault.NotOwnerOrGuardian.selector);
         vault.pause();
 
         vm.prank(owner);
@@ -156,7 +156,7 @@ contract AccrueVaultTest is VaultTestBase {
         vm.prank(owner);
         vault.setGuardian(address(0));
         vm.prank(guardian);
-        vm.expectRevert(AccrueVault.NotOwnerOrGuardian.selector);
+        vm.expectRevert(DiversifyVault.NotOwnerOrGuardian.selector);
         vault.pause();
     }
 
@@ -197,24 +197,24 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(vault.operator(), address(0));
 
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.NotOperator.selector);
+        vm.expectRevert(DiversifyVault.NotOperator.selector);
         vault.wrapNative(1);
 
         // With no operator set, address(0) must not pass as "the operator".
         vm.prank(address(0));
-        vm.expectRevert(AccrueVault.NotOperator.selector);
+        vm.expectRevert(DiversifyVault.NotOperator.selector);
         vault.wrapNative(1);
     }
 
     function test_replaceOperator() public {
         address newOp = makeAddr("newOp");
         vm.expectEmit(true, true, false, false, address(vault));
-        emit AccrueVault.OperatorSet(operator, newOp);
+        emit DiversifyVault.OperatorSet(operator, newOp);
         vm.prank(owner);
         vault.setOperator(newOp);
 
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.NotOperator.selector);
+        vm.expectRevert(DiversifyVault.NotOperator.selector);
         vault.wrapNative(1);
         vm.prank(newOp);
         vault.wrapNative(1);
@@ -249,7 +249,7 @@ contract AccrueVaultTest is VaultTestBase {
 
     function test_renounceOwnership_isDisabled() public {
         vm.prank(owner);
-        vm.expectRevert(AccrueVault.RenounceDisabled.selector);
+        vm.expectRevert(DiversifyVault.RenounceDisabled.selector);
         vault.renounceOwnership();
         assertEq(vault.owner(), owner);
     }
@@ -268,7 +268,7 @@ contract AccrueVaultTest is VaultTestBase {
     }
 
     function test_implementation_isLocked() public {
-        AccrueVault impl = AccrueVault(payable(factory.implementation()));
+        DiversifyVault impl = DiversifyVault(payable(factory.implementation()));
         vm.expectRevert(Initializable.InvalidInitialization.selector);
         impl.initialize(thief, _defaultParams());
         assertEq(impl.owner(), address(0xdead));
@@ -288,8 +288,8 @@ contract AccrueVaultTest is VaultTestBase {
         assertTrue(vault.isDestination(destination));
         assertTrue(vault.allowedPool(address(poolUsdcCake)));
         assertFalse(vault.allowedPool(address(poolUsdcXyz)));
-        (AccrueVault.RouterKind kind, address f) = vault.routerInfo(address(r02));
-        assertEq(uint8(kind), uint8(AccrueVault.RouterKind.V3Router02));
+        (DiversifyVault.RouterKind kind, address f) = vault.routerInfo(address(r02));
+        assertEq(uint8(kind), uint8(DiversifyVault.RouterKind.V3Router02));
         assertEq(f, address(v3f));
         (uint128 perTrade, uint128 perDay, bool allowIn, bool allowOut, bool allowHop) =
             vault.tokenPolicy(address(usdc));
@@ -300,68 +300,68 @@ contract AccrueVaultTest is VaultTestBase {
         assertFalse(allowHop);
     }
 
-    function _expectInitRevert(AccrueVault.InitParams memory p, bytes4 selector) internal {
+    function _expectInitRevert(DiversifyVault.InitParams memory p, bytes4 selector) internal {
         vm.prank(owner);
         vm.expectRevert(selector);
         factory.create(owner, keccak256(abi.encode(selector)), p);
     }
 
     function test_initialize_validation() public {
-        AccrueVault.InitParams memory p = _defaultParams();
+        DiversifyVault.InitParams memory p = _defaultParams();
         p.feeBps = 101;
         p.feeRecipient = feeRecipient;
-        _expectInitRevert(p, AccrueVault.InvalidFee.selector);
+        _expectInitRevert(p, DiversifyVault.InvalidFee.selector);
 
         p = _defaultParams();
         p.feeBps = 10; // fee without recipient
-        _expectInitRevert(p, AccrueVault.InvalidFee.selector);
+        _expectInitRevert(p, DiversifyVault.InvalidFee.selector);
 
         p = _defaultParams();
         p.maxSlippageBps = 10_001;
-        _expectInitRevert(p, AccrueVault.InvalidSlippage.selector);
+        _expectInitRevert(p, DiversifyVault.InvalidSlippage.selector);
 
         p = _defaultParams();
         p.twapWindow = 59;
-        _expectInitRevert(p, AccrueVault.InvalidTwapWindow.selector);
+        _expectInitRevert(p, DiversifyVault.InvalidTwapWindow.selector);
 
         p = _defaultParams();
         p.wrappedNative = address(0);
-        _expectInitRevert(p, AccrueVault.ZeroAddress.selector);
+        _expectInitRevert(p, DiversifyVault.ZeroAddress.selector);
 
         p = _defaultParams();
         p.destinations[0] = address(0);
-        _expectInitRevert(p, AccrueVault.ZeroAddress.selector);
+        _expectInitRevert(p, DiversifyVault.ZeroAddress.selector);
 
         p = _defaultParams();
         p.pools[0] = address(0);
-        _expectInitRevert(p, AccrueVault.ZeroAddress.selector);
+        _expectInitRevert(p, DiversifyVault.ZeroAddress.selector);
 
         // The wrapped-native token must be a contract, not a typo'd or undeployed address.
         p = _defaultParams();
         p.wrappedNative = stranger;
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.NotAContract.selector, stranger));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.NotAContract.selector, stranger));
         factory.create(owner, bytes32("eoa"), p);
 
         p = _defaultParams();
-        p.routers[0] = AccrueVault.RouterConfig(address(usdc), AccrueVault.RouterKind.V3Router02); // no factory()
+        p.routers[0] = DiversifyVault.RouterConfig(address(usdc), DiversifyVault.RouterKind.V3Router02); // no factory()
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.InvalidRouter.selector, address(usdc)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.InvalidRouter.selector, address(usdc)));
         factory.create(owner, bytes32("x"), p);
     }
 
     function test_initialize_maxFeeAccepted() public {
-        AccrueVault.InitParams memory p = _defaultParams();
+        DiversifyVault.InitParams memory p = _defaultParams();
         p.feeBps = 100;
         p.feeRecipient = feeRecipient;
-        AccrueVault v = _deploy(p, bytes32("fee100"));
+        DiversifyVault v = _deploy(p, bytes32("fee100"));
         assertEq(v.feeBps(), 100);
         assertEq(v.MAX_FEE_BPS(), 100);
     }
 
-    function _deploy(AccrueVault.InitParams memory p, bytes32 salt) internal returns (AccrueVault v) {
+    function _deploy(DiversifyVault.InitParams memory p, bytes32 salt) internal returns (DiversifyVault v) {
         vm.prank(owner);
-        v = AccrueVault(payable(factory.create(owner, salt, p)));
+        v = DiversifyVault(payable(factory.create(owner, salt, p)));
         usdc.mint(address(v), 100_000e18);
         vm.deal(address(v), 10 ether);
     }
@@ -375,7 +375,7 @@ contract AccrueVaultTest is VaultTestBase {
         uint256 minOut = _floorOneHop(amountIn, FEE, SLIPPAGE);
 
         vm.expectEmit(true, true, true, true, address(vault));
-        emit AccrueVault.Swapped(address(r02), address(usdc), address(cake), amountIn, 0, 99.7e18);
+        emit DiversifyVault.Swapped(address(r02), address(usdc), address(cake), amountIn, 0, 99.7e18);
         uint256 out = _swapUsdcCake(amountIn, minOut);
 
         assertEq(out, 99.7e18);
@@ -414,51 +414,51 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(cake.balanceOf(address(vault)), 99.9e18);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, floor - 1, floor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, floor - 1, floor));
         vault.swapV3(address(r02), path, 100e18, floor - 1);
     }
 
     function test_swapV3_routerNotAllowed() public {
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.RouterNotAllowed.selector, stranger));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.RouterNotAllowed.selector, stranger));
         vault.swapV3(stranger, _path(address(usdc), FEE, address(cake)), 1e18, 0);
 
         // A V2 router is not a V3 router.
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.RouterNotAllowed.selector, address(r2)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.RouterNotAllowed.selector, address(r2)));
         vault.swapV3(address(r2), _path(address(usdc), FEE, address(cake)), 1e18, 0);
     }
 
     function test_swapV3_ownerCanRemoveRouter() public {
         vm.prank(owner);
-        vault.setRouter(address(r02), AccrueVault.RouterKind.None);
+        vault.setRouter(address(r02), DiversifyVault.RouterKind.None);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.RouterNotAllowed.selector, address(r02)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.RouterNotAllowed.selector, address(r02)));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, 0);
     }
 
     function test_setRouter_rejectsNonRouters() public {
         vm.startPrank(owner);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.InvalidRouter.selector, address(usdc)));
-        vault.setRouter(address(usdc), AccrueVault.RouterKind.V3Router02);
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.InvalidRouter.selector, address(usdc)));
+        vault.setRouter(address(usdc), DiversifyVault.RouterKind.V3Router02);
 
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
-        vault.setRouter(address(0), AccrueVault.RouterKind.V2);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
+        vault.setRouter(address(0), DiversifyVault.RouterKind.V2);
         vm.stopPrank();
     }
 
     function test_swapV3_outputTokenPolicies() public {
         // usdc is allowIn only: it cannot be the bought token.
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenOutNotAllowed.selector, address(usdc)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenOutNotAllowed.selector, address(usdc)));
         vault.swapV3(address(r02), _path(address(cake), FEE, address(usdc)), 1e18, 0);
 
         // Listed with every flag off, and never listed.
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenOutNotAllowed.selector, address(xyz)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenOutNotAllowed.selector, address(xyz)));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(xyz)), 1e18, 0);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenOutNotAllowed.selector, thief));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenOutNotAllowed.selector, thief));
         vault.swapV3(address(r02), _path(address(usdc), FEE, thief), 1e18, 0);
     }
 
@@ -466,14 +466,14 @@ contract AccrueVaultTest is VaultTestBase {
     function test_swapV3_inputNotAllowed() public {
         cake.mint(address(vault), 10e18);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenInNotAllowed.selector, address(cake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenInNotAllowed.selector, address(cake)));
         vault.swapV3(address(r02), _path(address(cake), FEE, address(feeOut)), 1e18, 0);
     }
 
     function test_swapV3_hopTokens() public {
         bytes memory viaXyz = _path3(address(usdc), FEE, address(xyz), FEE, address(cake));
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.HopTokenNotAllowed.selector, address(xyz)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.HopTokenNotAllowed.selector, address(xyz)));
         vault.swapV3(address(r02), viaXyz, 1e18, 0);
 
         // allowIn / allowOut tokens may be hops too (here: cake as a hop towards feeOut).
@@ -489,7 +489,7 @@ contract AccrueVaultTest is VaultTestBase {
     function test_swapV3_sameTokenRejected() public {
         _setPolicy(address(usdc), CAP_TRADE, CAP_DAY, true, true, false);
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.SameToken.selector);
+        vm.expectRevert(DiversifyVault.SameToken.selector);
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(usdc)), 1e18, 0);
     }
 
@@ -507,25 +507,25 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(bad[4].length, 20 + 5 * 23);
         for (uint256 i; i < bad.length; ++i) {
             vm.prank(operator);
-            vm.expectRevert(AccrueVault.InvalidPath.selector);
+            vm.expectRevert(DiversifyVault.InvalidPath.selector);
             vault.swapV3(address(r02), bad[i], 1e18, 0);
         }
     }
 
     function test_swapV3_poolMissingOrOracleBroken() public {
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotFound.selector, address(usdc), address(cake), 500));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotFound.selector, address(usdc), address(cake), 500));
         vault.swapV3(address(r02), _path(address(usdc), 500, address(cake)), 1e18, 0);
 
         poolUsdcCake.setBroken(true);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.OracleUnavailable.selector, address(poolUsdcCake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.OracleUnavailable.selector, address(poolUsdcCake)));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, 0);
     }
 
     function test_swapV3_zeroAmount() public {
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.ZeroAmount.selector);
+        vm.expectRevert(DiversifyVault.ZeroAmount.selector);
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 0, 0);
     }
 
@@ -541,10 +541,10 @@ contract AccrueVaultTest is VaultTestBase {
         uint256 minOut = _floorOneHop(100e18, 500, SLIPPAGE);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, address(other)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, address(other)));
         vault.swapV3(address(r02), path, 100e18, minOut);
 
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, address(other)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, address(other)));
         vault.quoteV3(address(r02), path, 100e18);
 
         // The owner approves it: the same call now works.
@@ -563,7 +563,7 @@ contract AccrueVaultTest is VaultTestBase {
         r02.setRateBps(10); // router pays 0.1%
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, address(rigged)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, address(rigged)));
         vault.swapV3(address(r02), path, 100e18, 1);
         assertEq(cake.balanceOf(address(vault)), 0);
     }
@@ -572,12 +572,12 @@ contract AccrueVaultTest is VaultTestBase {
         address[] memory pools = new address[](1);
         pools[0] = address(poolUsdcCake);
         vm.expectEmit(true, false, false, true, address(vault));
-        emit AccrueVault.PoolSet(address(poolUsdcCake), false);
+        emit DiversifyVault.PoolSet(address(poolUsdcCake), false);
         vm.prank(owner);
         vault.setPools(pools, false);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, address(poolUsdcCake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, address(poolUsdcCake)));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, _floorOneHop(1e18, FEE, SLIPPAGE));
     }
 
@@ -586,7 +586,7 @@ contract AccrueVaultTest is VaultTestBase {
         MockV3Pool unlisted = _pool(address(mid), address(cake), FEE);
         bytes memory path = _path3(address(usdc), 500, address(mid), FEE, address(cake));
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.PoolNotAllowed.selector, address(unlisted)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.PoolNotAllowed.selector, address(unlisted)));
         vault.swapV3(address(r02), path, 10e18, 0);
 
         _allowPool(address(unlisted));
@@ -608,7 +608,7 @@ contract AccrueVaultTest is VaultTestBase {
 
         pools[1] = address(0);
         vm.prank(owner);
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
         vault.setPools(pools, true);
     }
 
@@ -617,14 +617,14 @@ contract AccrueVaultTest is VaultTestBase {
         // observe() reverting ("OLD": not enough stored observations for the window).
         poolUsdcCake.setBroken(true);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.OracleUnavailable.selector, address(poolUsdcCake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.OracleUnavailable.selector, address(poolUsdcCake)));
         vault.swapV3(address(r02), path, 1e18, 0);
         poolUsdcCake.setBroken(false);
 
         // A mean tick outside the tick range is not a price.
         poolUsdcCake.setTickCumulativeDelta(int56(1e15));
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.OracleUnavailable.selector, address(poolUsdcCake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.OracleUnavailable.selector, address(poolUsdcCake)));
         vault.swapV3(address(r02), path, 1e18, 0);
     }
 
@@ -635,7 +635,7 @@ contract AccrueVaultTest is VaultTestBase {
     function test_caps_perTradeBoundary() public {
         _swapUsdcCake(CAP_TRADE, _floorOneHop(CAP_TRADE, FEE, SLIPPAGE));
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerTrade.selector, CAP_TRADE + 1, CAP_TRADE));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerTrade.selector, CAP_TRADE + 1, CAP_TRADE));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), CAP_TRADE + 1, 0);
     }
 
@@ -649,7 +649,7 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(vault.spentToday(address(usdc)), CAP_DAY);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerDay.selector, 1e18, 0));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerDay.selector, 1e18, 0));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, _floorOneHop(1e18, FEE, SLIPPAGE));
 
         // 20 minutes later it is the next UTC day: the cap is fresh even though far less than 24h passed.
@@ -662,12 +662,12 @@ contract AccrueVaultTest is VaultTestBase {
     function test_caps_zeroCapBlocksSpending() public {
         _setPolicy(address(usdc), 0, CAP_DAY, true, false, false);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerTrade.selector, 1, 0));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerTrade.selector, 1, 0));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1, 0);
 
         _setPolicy(address(usdc), CAP_TRADE, 0, true, false, false);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerDay.selector, 1, 0));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerDay.selector, 1, 0));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1, 0);
     }
 
@@ -675,7 +675,7 @@ contract AccrueVaultTest is VaultTestBase {
         _swapUsdcCake(CAP_TRADE, _floorOneHop(CAP_TRADE, FEE, SLIPPAGE));
         _setPolicy(address(usdc), CAP_TRADE, 500e18, true, false, false); // below what is already spent today
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerDay.selector, 1e18, 0));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerDay.selector, 1e18, 0));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, _floorOneHop(1e18, FEE, SLIPPAGE));
     }
 
@@ -703,7 +703,7 @@ contract AccrueVaultTest is VaultTestBase {
             try vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), amounts[i], minOut) {
                 spent += amounts[i];
             } catch (bytes memory ret) {
-                assertEq(bytes4(ret), AccrueVault.ExceedsMaxPerDay.selector);
+                assertEq(bytes4(ret), DiversifyVault.ExceedsMaxPerDay.selector);
                 assertGt(spent + amounts[i], CAP_DAY);
             }
         }
@@ -723,7 +723,7 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(quotedFloor, floor);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, floor - 1, floor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, floor - 1, floor));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 100e18, floor - 1);
 
         _swapUsdcCake(100e18, floor);
@@ -734,7 +734,7 @@ contract AccrueVaultTest is VaultTestBase {
         uint256[3] memory lows = [uint256(0), 1, floor / 2];
         for (uint256 i; i < lows.length; ++i) {
             vm.prank(operator);
-            vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, lows[i], floor));
+            vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, lows[i], floor));
             vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 100e18, lows[i]);
         }
         assertEq(cake.balanceOf(address(vault)), 0);
@@ -747,7 +747,7 @@ contract AccrueVaultTest is VaultTestBase {
         _swapUsdcCake(100e18, 99.7e18);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, 99.7e18 - 1, 99.7e18));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, 99.7e18 - 1, 99.7e18));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 100e18, 99.7e18 - 1);
     }
 
@@ -786,7 +786,7 @@ contract AccrueVaultTest is VaultTestBase {
 
         // A minOut that would be fine at a 1:1 price is now far below the guard.
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, 98e18, floor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, 98e18, floor));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 100e18, 98e18);
     }
 
@@ -818,7 +818,7 @@ contract AccrueVaultTest is VaultTestBase {
         vm.prank(owner);
         vault.setTwapWindow(600);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.OracleUnavailable.selector, address(poolUsdcCake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.OracleUnavailable.selector, address(poolUsdcCake)));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 10e18, 0);
 
         poolUsdcCake.setExpectedWindow(600);
@@ -833,7 +833,7 @@ contract AccrueVaultTest is VaultTestBase {
         uint256 minOut = _floorOneHop(100e18, FEE, SLIPPAGE);
         r02.setRecipientOverride(thief); // router pays someone else and still "succeeds"
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.InsufficientOutput.selector, 0, minOut));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.InsufficientOutput.selector, 0, minOut));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 100e18, minOut);
         assertEq(cake.balanceOf(thief), 0, "reverted swap must not pay the thief");
     }
@@ -854,7 +854,7 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(floor, 98.703e18);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.InsufficientOutput.selector, 98.703e18, 99e18));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.InsufficientOutput.selector, 98.703e18, 99e18));
         vault.swapV3(address(r02), path, 100e18, 99e18);
 
         vm.prank(operator);
@@ -896,21 +896,21 @@ contract AccrueVaultTest is VaultTestBase {
     //////////////////////////////////////////////////////////////*/
 
     function test_fee_takenFromAmountIn_countsTowardsCaps_twapUsesNet() public {
-        AccrueVault.InitParams memory p = _defaultParams();
+        DiversifyVault.InitParams memory p = _defaultParams();
         p.feeBps = 50;
         p.feeRecipient = feeRecipient;
-        AccrueVault v = _deploy(p, bytes32("fee"));
+        DiversifyVault v = _deploy(p, bytes32("fee"));
 
         // Net input is 99.5; the guard is computed on the net amount.
         uint256 netFloor = _floorOneHop(99.5e18, FEE, SLIPPAGE);
         bytes memory path = _path(address(usdc), FEE, address(cake));
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, netFloor - 1, netFloor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, netFloor - 1, netFloor));
         v.swapV3(address(r02), path, 100e18, netFloor - 1);
 
         vm.expectEmit(true, true, true, true, address(v));
-        emit AccrueVault.Swapped(address(r02), address(usdc), address(cake), 100e18, 0.5e18, (99.5e18 * 9970) / 10_000);
+        emit DiversifyVault.Swapped(address(r02), address(usdc), address(cake), 100e18, 0.5e18, (99.5e18 * 9970) / 10_000);
         vm.prank(operator);
         v.swapV3(address(r02), path, 100e18, netFloor);
 
@@ -921,22 +921,22 @@ contract AccrueVaultTest is VaultTestBase {
     }
 
     function test_fee_capIsEnforcedOnGrossAmount() public {
-        AccrueVault.InitParams memory p = _defaultParams();
+        DiversifyVault.InitParams memory p = _defaultParams();
         p.feeBps = 100;
         p.feeRecipient = feeRecipient;
-        AccrueVault v = _deploy(p, bytes32("fee2"));
+        DiversifyVault v = _deploy(p, bytes32("fee2"));
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerTrade.selector, CAP_TRADE + 1, CAP_TRADE));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerTrade.selector, CAP_TRADE + 1, CAP_TRADE));
         v.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), CAP_TRADE + 1, 0);
     }
 
     function testFuzz_fee_neverExceedsOnePercent(uint256 amountIn, uint16 bps) public {
         bps = uint16(bound(bps, 1, 100));
         amountIn = bound(amountIn, 1e18, CAP_TRADE);
-        AccrueVault.InitParams memory p = _defaultParams();
+        DiversifyVault.InitParams memory p = _defaultParams();
         p.feeBps = bps;
         p.feeRecipient = feeRecipient;
-        AccrueVault v = _deploy(p, keccak256(abi.encode(amountIn, bps)));
+        DiversifyVault v = _deploy(p, keccak256(abi.encode(amountIn, bps)));
 
         uint256 net = amountIn - (amountIn * bps) / 10_000;
         vm.prank(operator);
@@ -1022,7 +1022,7 @@ contract AccrueVaultTest is VaultTestBase {
         vm.txGasPrice(1 gwei);
         bytes memory path = _path(address(usdc), FEE, address(cake));
         uint256 minOut = _floorOneHop(10e18, FEE, SLIPPAGE);
-        vm.expectRevert(AccrueVault.GasRefundFailed.selector);
+        vm.expectRevert(DiversifyVault.GasRefundFailed.selector);
         rej.go(vault, address(r02), path, 10e18, minOut);
     }
 
@@ -1044,7 +1044,7 @@ contract AccrueVaultTest is VaultTestBase {
 
     function test_swapV2_disabledByDefault() public {
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.UncheckedRoutesDisabled.selector);
+        vm.expectRevert(DiversifyVault.UncheckedRoutesDisabled.selector);
         vault.swapV2(address(r2), _v2path(), 10e18, 1);
     }
 
@@ -1063,7 +1063,7 @@ contract AccrueVaultTest is VaultTestBase {
         vm.prank(owner);
         vault.setAllowUncheckedRoutes(false);
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.UncheckedRoutesDisabled.selector);
+        vm.expectRevert(DiversifyVault.UncheckedRoutesDisabled.selector);
         vault.swapV2(address(r2), _v2path(), 100e18, 90e18);
     }
 
@@ -1072,45 +1072,45 @@ contract AccrueVaultTest is VaultTestBase {
         vault.setAllowUncheckedRoutes(true);
         vm.startPrank(operator);
 
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.RouterNotAllowed.selector, address(r02)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.RouterNotAllowed.selector, address(r02)));
         vault.swapV2(address(r02), _v2path(), 1e18, 1); // a V3 router
 
-        vm.expectRevert(AccrueVault.ZeroAmount.selector);
+        vm.expectRevert(DiversifyVault.ZeroAmount.selector);
         vault.swapV2(address(r2), _v2path(), 1e18, 0); // no minimum at all
 
         address[] memory toXyz = _v2path();
         toXyz[1] = address(xyz);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenOutNotAllowed.selector, address(xyz)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenOutNotAllowed.selector, address(xyz)));
         vault.swapV2(address(r2), toXyz, 1e18, 1);
 
         address[] memory viaXyz = new address[](3);
         viaXyz[0] = address(usdc);
         viaXyz[1] = address(xyz);
         viaXyz[2] = address(cake);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.HopTokenNotAllowed.selector, address(xyz)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.HopTokenNotAllowed.selector, address(xyz)));
         vault.swapV2(address(r2), viaXyz, 1e18, 1);
 
         address[] memory single = new address[](1);
         single[0] = address(usdc);
-        vm.expectRevert(AccrueVault.InvalidPath.selector);
+        vm.expectRevert(DiversifyVault.InvalidPath.selector);
         vault.swapV2(address(r2), single, 1e18, 1);
 
         address[] memory same = _v2path();
         same[1] = address(usdc);
-        vm.expectRevert(AccrueVault.SameToken.selector);
+        vm.expectRevert(DiversifyVault.SameToken.selector);
         vault.swapV2(address(r2), same, 1e18, 1);
 
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.ExceedsMaxPerTrade.selector, CAP_TRADE + 1, CAP_TRADE));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.ExceedsMaxPerTrade.selector, CAP_TRADE + 1, CAP_TRADE));
         vault.swapV2(address(r2), _v2path(), CAP_TRADE + 1, 1);
         vm.stopPrank();
     }
 
     function test_swapV2_feeAndFeeOnTransferOutput() public {
-        AccrueVault.InitParams memory p = _defaultParams();
+        DiversifyVault.InitParams memory p = _defaultParams();
         p.feeBps = 100;
         p.feeRecipient = feeRecipient;
         p.allowUncheckedRoutes = true;
-        AccrueVault v = _deploy(p, bytes32("v2fee"));
+        DiversifyVault v = _deploy(p, bytes32("v2fee"));
 
         address[] memory path = _v2path();
         path[1] = address(feeOut);
@@ -1121,7 +1121,7 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(usdc.balanceOf(feeRecipient), 1e18);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.InsufficientOutput.selector, 97.71597e18, 98e18));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.InsufficientOutput.selector, 97.71597e18, 98e18));
         v.swapV2(address(r2), path, 100e18, 98e18);
     }
 
@@ -1131,14 +1131,14 @@ contract AccrueVaultTest is VaultTestBase {
 
     function test_wrapNative() public {
         vm.expectEmit(false, false, false, true, address(vault));
-        emit AccrueVault.NativeWrapped(3 ether);
+        emit DiversifyVault.NativeWrapped(3 ether);
         vm.prank(operator);
         vault.wrapNative(3 ether);
         assertEq(weth.balanceOf(address(vault)), 3 ether);
         assertEq(address(vault).balance, 7 ether);
 
         vm.prank(operator);
-        vm.expectRevert(AccrueVault.ZeroAmount.selector);
+        vm.expectRevert(DiversifyVault.ZeroAmount.selector);
         vault.wrapNative(0);
 
         vm.prank(operator);
@@ -1150,13 +1150,13 @@ contract AccrueVaultTest is VaultTestBase {
         for (uint256 i; i < 3; ++i) {
             uint256 mintBps = i == 0 ? 0 : (i == 1 ? 9_999 : 10_001); // nothing, one bps short, one bps over
             MockBadWETH bad = new MockBadWETH(mintBps);
-            AccrueVault.InitParams memory p = _defaultParams();
+            DiversifyVault.InitParams memory p = _defaultParams();
             p.wrappedNative = address(bad);
-            AccrueVault v = _deploy(p, keccak256(abi.encode("bad", i)));
+            DiversifyVault v = _deploy(p, keccak256(abi.encode("bad", i)));
 
             uint256 expectedGot = (1 ether * mintBps) / 10_000;
             vm.prank(operator);
-            vm.expectRevert(abi.encodeWithSelector(AccrueVault.WrapMismatch.selector, 1 ether, expectedGot));
+            vm.expectRevert(abi.encodeWithSelector(DiversifyVault.WrapMismatch.selector, 1 ether, expectedGot));
             v.wrapNative(1 ether);
             assertEq(address(v).balance, 10 ether, "failed wrap must keep the native coin");
         }
@@ -1166,7 +1166,7 @@ contract AccrueVaultTest is VaultTestBase {
         cake.mint(address(vault), 100e18);
         vm.startPrank(operator);
         vm.expectEmit(true, true, false, true, address(vault));
-        emit AccrueVault.Forwarded(address(cake), owner, 10e18);
+        emit DiversifyVault.Forwarded(address(cake), owner, 10e18);
         vault.forward(address(cake), 10e18, owner);
         vault.forward(address(cake), 20e18, destination);
         vm.stopPrank();
@@ -1177,18 +1177,18 @@ contract AccrueVaultTest is VaultTestBase {
     function test_forward_rejectsEverythingElse() public {
         cake.mint(address(vault), 100e18);
         vm.startPrank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, thief));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, thief));
         vault.forward(address(cake), 1e18, thief);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, address(0)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, address(0)));
         vault.forward(address(cake), 1e18, address(0));
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, operator));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, operator));
         vault.forward(address(cake), 1e18, operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, address(vault)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, address(vault)));
         vault.forward(address(cake), 1e18, address(vault));
         // Input tokens (the principal) are not bought tokens and cannot be forwarded, even to the owner.
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenOutNotAllowed.selector, address(usdc)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenOutNotAllowed.selector, address(usdc)));
         vault.forward(address(usdc), 1e18, owner);
-        vm.expectRevert(AccrueVault.ZeroAmount.selector);
+        vm.expectRevert(DiversifyVault.ZeroAmount.selector);
         vault.forward(address(cake), 0, owner);
         vm.stopPrank();
         assertEq(cake.balanceOf(thief), 0);
@@ -1199,11 +1199,11 @@ contract AccrueVaultTest is VaultTestBase {
         vm.prank(owner);
         vault.setDestination(destination, false);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, destination));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, destination));
         vault.forward(address(cake), 1e18, destination);
 
         vm.expectEmit(true, false, false, true, address(vault));
-        emit AccrueVault.DestinationSet(thief, true);
+        emit DiversifyVault.DestinationSet(thief, true);
         vm.prank(owner);
         vault.setDestination(thief, true);
         vm.prank(operator);
@@ -1211,7 +1211,7 @@ contract AccrueVaultTest is VaultTestBase {
         assertEq(cake.balanceOf(thief), 1e18);
 
         vm.prank(owner);
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
         vault.setDestination(address(0), true);
     }
 
@@ -1224,7 +1224,7 @@ contract AccrueVaultTest is VaultTestBase {
         vault.acceptOwnership();
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, owner));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, owner));
         vault.forward(address(cake), 1e18, owner);
         vm.prank(operator);
         vault.forward(address(cake), 1e18, newOwner);
@@ -1247,12 +1247,12 @@ contract AccrueVaultTest is VaultTestBase {
 
     function test_withdraw_zeroAddressRejected() public {
         vm.startPrank(owner);
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
         vault.withdraw(address(usdc), 1, address(0));
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
         vault.withdrawNative(1, address(0));
         address[] memory none = new address[](0);
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
         vault.withdrawAll(none, address(0));
         vm.stopPrank();
     }
@@ -1280,14 +1280,14 @@ contract AccrueVaultTest is VaultTestBase {
         vault.transferOwnership(address(rej));
         vm.prank(address(rej));
         vault.acceptOwnership();
-        vm.expectRevert(AccrueVault.NativeTransferFailed.selector);
+        vm.expectRevert(DiversifyVault.NativeTransferFailed.selector);
         rej.withdraw(vault, 1 ether);
     }
 
     function test_receive_acceptsNativeAndEmits() public {
         vm.deal(stranger, 2 ether);
         vm.expectEmit(true, false, false, true, address(vault));
-        emit AccrueVault.NativeReceived(stranger, 1 ether);
+        emit DiversifyVault.NativeReceived(stranger, 1 ether);
         vm.prank(stranger);
         (bool ok,) = address(vault).call{value: 1 ether}("");
         assertTrue(ok);
@@ -1300,21 +1300,21 @@ contract AccrueVaultTest is VaultTestBase {
 
     function test_setters_validateAndEmit() public {
         vm.startPrank(owner);
-        vm.expectRevert(AccrueVault.InvalidSlippage.selector);
+        vm.expectRevert(DiversifyVault.InvalidSlippage.selector);
         vault.setMaxSlippageBps(10_001);
-        vm.expectRevert(AccrueVault.InvalidTwapWindow.selector);
+        vm.expectRevert(DiversifyVault.InvalidTwapWindow.selector);
         vault.setTwapWindow(59);
 
         vm.expectEmit(false, false, false, true, address(vault));
-        emit AccrueVault.TwapWindowSet(60);
+        emit DiversifyVault.TwapWindowSet(60);
         vault.setTwapWindow(60);
         vm.expectEmit(false, false, false, true, address(vault));
-        emit AccrueVault.MaxSlippageSet(10_000);
+        emit DiversifyVault.MaxSlippageSet(10_000);
         vault.setMaxSlippageBps(10_000);
 
-        AccrueVault.TokenConfig[] memory cfgs = new AccrueVault.TokenConfig[](1);
+        DiversifyVault.TokenConfig[] memory cfgs = new DiversifyVault.TokenConfig[](1);
         cfgs[0] = _cfg(address(0), 1, 1, true, true, true);
-        vm.expectRevert(AccrueVault.ZeroAddress.selector);
+        vm.expectRevert(DiversifyVault.ZeroAddress.selector);
         vault.setTokenPolicies(cfgs);
         vm.stopPrank();
     }
@@ -1322,13 +1322,13 @@ contract AccrueVaultTest is VaultTestBase {
     function test_basketChange_batchSetter_oneTransaction() public {
         MockERC20 dog = new MockERC20("Dog", "DOG", 18);
         MockERC20 cat = new MockERC20("Cat", "CAT", 18);
-        AccrueVault.TokenConfig[] memory cfgs = new AccrueVault.TokenConfig[](3);
+        DiversifyVault.TokenConfig[] memory cfgs = new DiversifyVault.TokenConfig[](3);
         cfgs[0] = _cfg(address(dog), 0, 0, false, true, false);
         cfgs[1] = _cfg(address(cat), 0, 0, false, true, false);
         cfgs[2] = _cfg(address(cake), 0, 0, false, false, false); // remove cake from the basket
 
         vm.expectEmit(true, false, false, true, address(vault));
-        emit AccrueVault.TokenPolicySet(address(dog), false, true, false, 0, 0);
+        emit DiversifyVault.TokenPolicySet(address(dog), false, true, false, 0, 0);
         vm.prank(owner);
         vault.setTokenPolicies(cfgs);
 
@@ -1339,7 +1339,7 @@ contract AccrueVaultTest is VaultTestBase {
         assertFalse(inCake || outCake);
 
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.TokenOutNotAllowed.selector, address(cake)));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.TokenOutNotAllowed.selector, address(cake)));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, 0);
     }
 
@@ -1352,7 +1352,7 @@ contract AccrueVaultTest is VaultTestBase {
         cake.mint(address(vault), 10e18);
         vm.startPrank(owner);
         vault.setOperator(address(evil));
-        vault.setRouter(address(evil), AccrueVault.RouterKind.V3Router02);
+        vault.setRouter(address(evil), DiversifyVault.RouterKind.V3Router02);
         vm.stopPrank();
 
         bytes memory path = _path(address(usdc), FEE, address(cake));
@@ -1369,14 +1369,14 @@ contract AccrueVaultTest is VaultTestBase {
         vm.assume(to != destination && to != owner);
         cake.mint(address(vault), 1e18);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.DestinationNotAllowed.selector, to));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.DestinationNotAllowed.selector, to));
         vault.forward(address(cake), 1e18, to);
     }
 
     function testFuzz_nobodyButOperatorCanSwap(address caller) public {
         vm.assume(caller != operator);
         vm.prank(caller);
-        vm.expectRevert(AccrueVault.NotOperator.selector);
+        vm.expectRevert(DiversifyVault.NotOperator.selector);
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), 1e18, 0);
     }
 
@@ -1385,7 +1385,7 @@ contract AccrueVaultTest is VaultTestBase {
         uint256 floor = _floorOneHop(amountIn, FEE, SLIPPAGE);
         minOut = bound(minOut, 0, floor - 1);
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(AccrueVault.MinOutBelowTwapFloor.selector, minOut, floor));
+        vm.expectRevert(abi.encodeWithSelector(DiversifyVault.MinOutBelowTwapFloor.selector, minOut, floor));
         vault.swapV3(address(r02), _path(address(usdc), FEE, address(cake)), amountIn, minOut);
     }
 }
