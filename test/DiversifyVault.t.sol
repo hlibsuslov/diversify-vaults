@@ -910,7 +910,9 @@ contract DiversifyVaultTest is VaultTestBase {
         v.swapV3(address(r02), path, 100e18, netFloor - 1);
 
         vm.expectEmit(true, true, true, true, address(v));
-        emit DiversifyVault.Swapped(address(r02), address(usdc), address(cake), 100e18, 0.5e18, (99.5e18 * 9970) / 10_000);
+        emit DiversifyVault.Swapped(
+            address(r02), address(usdc), address(cake), 100e18, 0.5e18, (99.5e18 * 9970) / 10_000
+        );
         vm.prank(operator);
         v.swapV3(address(r02), path, 100e18, netFloor);
 

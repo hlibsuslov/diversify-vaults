@@ -66,7 +66,9 @@ abstract contract ForkBase is Test {
         pure
         returns (DiversifyVault.TokenConfig memory)
     {
-        return DiversifyVault.TokenConfig(token, DiversifyVault.TokenPolicy(perTrade, perDay, allowIn, allowOut, allowHop));
+        return DiversifyVault.TokenConfig(
+            token, DiversifyVault.TokenPolicy(perTrade, perDay, allowIn, allowOut, allowHop)
+        );
     }
 
     function _create(DiversifyVault.InitParams memory p, bytes32 salt) internal returns (DiversifyVault v) {
