@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Reused by release.yml as the gate before a release is published.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      # A pinned version: formatting and the ABI artifacts must not change with a new Foundry release.
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.10.1
+      - run: forge fmt --check
+      - run: forge build --sizes
+      # Unit, fuzz and invariant tests. Fork tests need RPC access: job `fork` below.
+      - run: forge test --no-match-path 'test/*.fork.t.sol'
+      - name: ABI artifacts match the contracts
+        run: |
+          node script/export-abi.mjs
+          if [ -n "$(git status --porcelain -- abi)" ]; then
+            git status --porcelain -- abi
+            git diff -- abi
+            echo "::error::abi/ is out of date: run 'forge build && node script/export-abi.mjs' and commit abi/"
+            exit 1
+          fi
+
+  # Secrets cannot be read in a job's `if`, so this job tells the next one whether any RPC secret is set.
+  fork-secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          FORK_ETH_RPC: ${{ secrets.FORK_ETH_RPC }}
+          FORK_BSC_RPC: ${{ secrets.FORK_BSC_RPC }}
+        run: |
+          if [ -n "$FORK_ETH_RPC" ] || [ -n "$FORK_BSC_RPC" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Real swaps on live pools. Skipped (not failed) when the repository has no FORK_ETH_RPC / FORK_BSC_RPC secret, which
+  # is also the case for pull requests from forks and Dependabot.
+  fork:
+    needs: fork-secrets
+    if: needs.fork-secrets.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.10.1
+      # Each chain's tests skip when its endpoint is unset. The repository variables FORK_ETH_BLOCK / FORK_BSC_BLOCK pin a
+      # block (archive endpoint needed); they are exported only when set, since the tests parse a set value as a number.
+      - run: |
+          if [ -n "$ETH_BLOCK" ]; then export FORK_ETH_BLOCK="$ETH_BLOCK"; fi
+          if [ -n "$BSC_BLOCK" ]; then export FORK_BSC_BLOCK="$BSC_BLOCK"; fi
+          forge test --match-path 'test/*.fork.t.sol' -vv
+        env:
+          FORK_ETH_RPC: ${{ secrets.FORK_ETH_RPC }}
+          FORK_BSC_RPC: ${{ secrets.FORK_BSC_RPC }}
+          ETH_BLOCK: ${{ vars.FORK_ETH_BLOCK }}
+          BSC_BLOCK: ${{ vars.FORK_BSC_BLOCK }}
