@@ -116,7 +116,8 @@ sequenceDiagram
     F-->>Owner: deposit address
     Owner->>V: send tokens (before or after create)
     Owner->>F: create(owner, salt, params)
-    F->>V: clone and initialize(owner, params)
+    Note over Owner,F: only the owner (NotVaultOwner), only once (VaultAlreadyDeployed)
+    F->>V: clone and initialize(owner, params), once
     Op->>V: swapV3(router, path, amountIn, minOut)
     V->>V: checks, caps, fee to feeRecipient
     V->>R: exactInput(amountIn - fee, recipient = vault)
@@ -296,35 +297,39 @@ The server pins this repository's ABI from a release: `pnpm sync:vault-abi <tag>
 
 ## Errors
 
-| Error | Meaning |
-|---|---|
-| `NotOperator` | the caller is not the operator |
-| `NotOwnerOrGuardian` | `pause` from someone else |
-| `OwnableUnauthorizedAccount` (OpenZeppelin) | an owner-only function from someone else |
-| `EnforcedPause` (OpenZeppelin) | an operator function while paused |
-| `RenounceDisabled` | `renounceOwnership` is disabled |
-| `ZeroAddress` | a required address is zero (owner, wrapped native, token, router, pool, destination, recipient) |
-| `NotAContract(account)` | `wrappedNative` has no code |
-| `InvalidFee` | `feeBps` above 100, or a fee without a recipient |
-| `InvalidSlippage` | `maxSlippageBps` above 10000 |
-| `InvalidTwapWindow` | a TWAP window below 60 seconds |
-| `InvalidRouter(router)` | a V3 router whose `factory()` cannot be read or is zero |
-| `RouterNotAllowed(router)` | the router is not allowed for this kind of swap |
-| `UncheckedRoutesDisabled` | `swapV2` while `allowUncheckedRoutes` is off |
-| `InvalidPath` | a malformed path or more than 4 hops |
-| `SameToken` | input and output are the same token |
-| `TokenInNotAllowed(token)`, `TokenOutNotAllowed(token)`, `HopTokenNotAllowed(token)` | the token is not allowed in that position |
-| `ZeroAmount` | a zero `amountIn` or `amount`, or a zero `minOut` for `swapV2` |
-| `ExceedsMaxPerTrade(amount, cap)`, `ExceedsMaxPerDay(amount, remaining)` | over a cap |
-| `PoolNotFound(tokenA, tokenB, fee)`, `PoolNotAllowed(pool)` | no such pool, or not on the owner's list |
-| `OracleUnavailable(pool)` | too little oracle history, or a nonsense answer |
-| `MinOutBelowTwapFloor(minOut, floor)` | the operator's `minOut` is below the TWAP floor |
-| `InsufficientOutput(received, minOut)` | the vault received less than `minOut` |
-| `DestinationNotAllowed(to)` | `forward` to an address that is neither the owner nor registered |
-| `WrapMismatch(expected, received)` | wrapping minted a different amount |
-| `GasRefundFailed`, `NativeTransferFailed` | sending native coin failed |
-| Factory: `NotVaultOwner`, `VaultAlreadyDeployed(vault)` | `create` by someone other than the owner, or a second time |
-| Deploy script: `ChainNotAllowed(chainId)` | deploying anywhere but anvil, Sepolia or BSC testnet |
+| Error | When | What to do |
+|---|---|---|
+| `NotOperator` | the caller is not the operator | Send from the operator's address; the owner sets it with `setOperator`. |
+| `NotOwnerOrGuardian` | `pause` from someone else | Pause from the owner's wallet or the guardian. |
+| `OwnableUnauthorizedAccount` (OpenZeppelin) | an owner-only function from someone else | Send from the owner's wallet. |
+| `EnforcedPause` (OpenZeppelin) | an operator function while paused | Wait until the owner unpauses. |
+| `RenounceDisabled` | `renounceOwnership` is disabled | Transfer ownership instead (`transferOwnership`, then `acceptOwnership`). |
+| `ZeroAddress` | a required address is zero (owner, wrapped native, token, router, pool, destination, recipient) | Pass a real address. |
+| `NotAContract(account)` | `wrappedNative` has no code | Pass the chain's wrapped native token contract. |
+| `InvalidFee` | `feeBps` above 100, or a fee without a recipient | Use `feeBps` ≤ 100, and a `feeRecipient` when `feeBps` is above 0. |
+| `InvalidSlippage` | `maxSlippageBps` above 10000 | Use a value from 0 to 10000. |
+| `InvalidTwapWindow` | a TWAP window below 60 seconds | Use 60 seconds or more; 30 minutes or more is recommended. |
+| `InvalidRouter(router)` | a V3 router whose `factory()` cannot be read or is zero | Register the canonical router of that DEX, with the right kind. |
+| `RouterNotAllowed(router)` | the router is not allowed for this kind of swap | The owner adds it with `setRouter(router, kind)`. |
+| `UncheckedRoutesDisabled` | `swapV2` while `allowUncheckedRoutes` is off | Use `swapV3`. Turning V2 on removes the price check (see [Known limits](#known-limits)). |
+| `InvalidPath` | a malformed path or more than 4 hops | Pass a packed V3 path (token, fee, token, …) with 1 to 4 hops. |
+| `SameToken` | input and output are the same token | Swap between two different tokens. |
+| `TokenInNotAllowed(token)`, `TokenOutNotAllowed(token)`, `HopTokenNotAllowed(token)` | the token is not allowed in that position | The owner updates the list with `setTokenPolicies`. |
+| `ZeroAmount` | a zero `amountIn` or `amount`, or a zero `minOut` for `swapV2` | Pass a non-zero amount (and a non-zero `minOut` for V2). |
+| `ExceedsMaxPerTrade(amount, cap)` | over the per-trade cap | Trade less, or the owner raises `maxPerTrade`. |
+| `ExceedsMaxPerDay(amount, remaining)` | over what is left of today's cap | Trade at most `remaining`, wait for the next UTC day, or the owner raises `maxPerDay`. |
+| `PoolNotFound(tokenA, tokenB, fee)` | the factory has no pool for that pair and fee tier | Check the fee tiers in the path. |
+| `PoolNotAllowed(pool)` | the pool is not on the owner's list | The owner adds it with `setPools` (deep pools only), or route through allowed pools. |
+| `OracleUnavailable(pool)` | too little oracle history for `twapWindow`, or a nonsense answer | Use a pool with enough history, or try again later. Swaps through it fail until then. |
+| `MinOutBelowTwapFloor(minOut, floor)` | the operator's `minOut` is below the TWAP floor | Pass at least the floor from `quoteV3`. If the pool pays less than that, the market is off its average: skip the trade. |
+| `InsufficientOutput(received, minOut)` | the vault received less than `minOut` | The price moved; quote again and retry later. |
+| `DestinationNotAllowed(to)` | `forward` to an address that is neither the owner nor registered | Forward to the owner, or the owner registers the address with `setDestination`. |
+| `WrapMismatch(expected, received)` | wrapping minted a different amount | The wrapped native token misbehaves. It is fixed at creation: withdraw and use a new vault. |
+| `GasRefundFailed` | the operator cannot receive the native refund | Use an operator address that accepts native coin, or the owner sets the refund caps to 0. |
+| `NativeTransferFailed` | a native withdrawal could not be delivered | Withdraw to an address that accepts native coin. |
+| Factory: `NotVaultOwner` | `create` by someone other than the owner | Call `create` from the owner's wallet. |
+| Factory: `VaultAlreadyDeployed(vault)` | a vault already exists at that address | Use the existing vault, or another salt. |
+| Deploy script: `ChainNotAllowed(chainId)` | deploying anywhere but anvil, Sepolia or BSC testnet | Deploy only to those networks. |
 
 ## Build and test
 
@@ -419,7 +424,9 @@ Then, from the owner's wallet: `factory.create(owner, salt, params)`. The deposi
 
 ## Security
 
-Report vulnerabilities privately, never in a public issue: see [SECURITY.md](SECURITY.md).
+No audit yet: the contracts have only been reviewed by their authors and tested as described above. Report
+vulnerabilities privately through [GitHub's private reporting](https://github.com/hlibsuslov/diversify-vaults/security/advisories/new),
+never in a public issue; see [SECURITY.md](SECURITY.md).
 
 What stops a stolen operator key:
 

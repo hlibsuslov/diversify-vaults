@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Changed
+
+- The README says what to do about each error, states the audit status and links GitHub's private vulnerability reporting.
+
 ## [0.1.1] - 2026-12-11
 
 Documentation only: the contracts, their bytecode and the ABI are the same as in 0.1.0.
